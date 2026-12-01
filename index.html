@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="theme-color" content="#0a0d14">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0xΛTHΞNΛ (0xATHENA) · 자기소개</title>
+  <meta name="description" content="취약점을 직접 만들고, 직접 뚫어 보며 배우는 0xATHENA(0xΛTHΞNΛ)의 자기소개 페이지">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+
+    <header class="topbar">
+      <span class="wordmark" aria-label="0xATHENA">0xΛTHΞNΛ</span>
+      <button type="button" class="motion-toggle" id="motionToggle" aria-pressed="false">움직임 줄이기</button>
+    </header>
+
+    <main class="grid">
+
+      <!-- ① 소개 -->
+      <section class="profile" aria-labelledby="profileName">
+        <img class="photo" src="assets/profile.jpg" width="300" height="400" alt="0xATHENA 증명사진">
+        <h1 id="profileName" aria-label="0xATHENA">0xΛTHΞNΛ</h1>
+        <p class="role">모의 침투 · 보안 관제 지망</p>
+        <dl class="facts">
+          <div><dt>학력</dt><dd>숙명여자대학교 IT공학전공 졸업<br><span class="note">현 인공지능공학부</span></dd></div>
+          <div><dt>관심 분야</dt><dd>웹 모의 침투, 보안 관제</dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/jisu0917">github.com/jisu0917</a></dd></div>
+          <div><dt>이메일</dt><dd><a href="mailto:bjisu8099@gmail.com">bjisu8099@gmail.com</a></dd></div>
+        </dl>
+      </section>
+
+      <!-- ② 장점과 근거 -->
+      <section class="strengths" aria-labelledby="headline">
+        <p class="eyebrow">화이트 해커 지망생</p>
+        <h2 id="headline" class="headline">취약점을 직접 만들고,<br>직접 뚫어 보며 배웁니다.</h2>
+        <p class="lede">공격을 해 봐야 방어를 이해할 수 있다고 생각합니다. 그래서 취약한 환경을 직접 설계하고, 공격해 보고, 그 과정을 기록으로 남깁니다.</p>
+
+        <h3 class="section-title">나의 장점 <span>버튼을 누르면 근거가 펼쳐집니다</span></h3>
+
+        <div class="accordion" id="accordion">
+
+          <div class="item">
+            <button type="button" class="trigger" id="t1" aria-expanded="true" aria-controls="p1">
+              <span class="num">01</span>
+              <span class="label">기획한 것을 실제로 만들어 보여 줍니다</span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="panel" id="p1" role="region" aria-labelledby="t1">
+              <dl class="sar">
+                <div><dt>상황</dt><dd>모의 해킹 세미나에서 공격 과정을 직접 해 볼 수 있는 교육용 자료가 필요했습니다.</dd></div>
+                <div><dt>행동</dt><dd>모의 침투 게임 「창과 방패」를 기획하고 구조를 설계했습니다. 코드 작성은 AI(Claude)에게 맡기고, 무엇을 만들지와 어떻게 동작해야 하는지는 직접 정했습니다.</dd></div>
+                <div><dt>결과</dt><dd>실제로 플레이할 수 있는 게임으로 완성해 저장소에 공개했습니다.</dd></div>
+              </dl>
+              <p class="evidence"><span>근거</span>
+                <a href="https://github.com/jisu0917/spear-and-shield">창과 방패 GitHub 저장소</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="item">
+            <button type="button" class="trigger" id="t2" aria-expanded="false" aria-controls="p2">
+              <span class="num">02</span>
+              <span class="label">생각이 서면 바로 움직입니다</span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="panel" id="p2" role="region" aria-labelledby="t2" hidden>
+              <dl class="sar">
+                <div><dt>상황</dt><dd>강사님이 팀 프로젝트 주제를 언급하신 직후였고, 팀은 아직 정해지지 않은 상태였습니다.</dd></div>
+                <div><dt>행동</dt><dd>곧바로 프로젝트 주제를 기획하고, 필요한 팀원 4명에게 한 명씩 직접 연락했습니다. 팀 제안서도 사람마다 따로 만들어 제안했습니다.</dd></div>
+                <div><dt>결과</dt><dd>제안한 4명이 모두 수락해 한 팀이 되었습니다.</dd></div>
+              </dl>
+              <p class="evidence"><span>근거</span>
+                <a href="https://claude.ai/artifact/QzgYS9xhJyYsaAoYVCKtQH">팀 허브</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="item">
+            <button type="button" class="trigger" id="t3" aria-expanded="false" aria-controls="p3">
+              <span class="num">03</span>
+              <span class="label">배운 것을 직접 문서로 남깁니다</span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="panel" id="p3" role="region" aria-labelledby="t3" hidden>
+              <dl class="sar">
+                <div><dt>상황</dt><dd>모의 해킹과 보안 관제를 공부하면서, 배운 내용이 흩어지지 않게 한곳에 정리할 필요가 있었습니다.</dd></div>
+                <div><dt>행동</dt><dd>AI에게 맡기지 않고 직접 손으로 Notion 문서를 작성해 정리했습니다.</dd></div>
+                <div><dt>결과</dt><dd>누구나 열어 볼 수 있는 Notion 페이지로 쌓여 있습니다.</dd></div>
+              </dl>
+              <p class="evidence"><span>근거</span>
+                <a href="https://app.notion.com/p/blingbunny/Bling-Bunny-a78706f50b9741408b775935563ea239">직접 작성한 Notion 문서</a>
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ③ 활동 -->
+      <section class="activity" aria-labelledby="activityTitle">
+        <h3 id="activityTitle" class="section-title">활동</h3>
+
+        <h4 class="group-title">지금 만드는 것</h4>
+        <ul class="works">
+          <li>
+            <div class="work-head"><strong>창과 방패 아레나 게임</strong><span class="chip on">진행 중</span></div>
+            <p>세미나 교육용 모의 침투 게임</p>
+          </li>
+          <li>
+            <div class="work-head"><strong>개인 포트폴리오</strong><span class="chip">보완 예정</span></div>
+            <p>아레나 본 프로젝트</p>
+          </li>
+          <li>
+            <div class="work-head"><strong>모의 침투 과제</strong><span class="chip">보완 예정</span></div>
+            <p>현직 화이트 해커가 내 준 실습 과제</p>
+          </li>
+        </ul>
+
+        <h4 class="group-title">공부 중인 것</h4>
+        <ul class="works">
+          <li>
+            <div class="work-head"><strong>모의 해킹 + 보안 관제</strong></div>
+            <p><a href="https://app.notion.com/p/blingbunny/428f7adbf4c1804e85a8c9bc26fb3977">학습 기록 보기</a></p>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><strong>이 페이지는</strong> 모의 해킹·보안 관제 기업 채용 담당자에게, 제가 취약점을 직접 만들고 뚫어 보며 배우는 사람임을 보여 드리기 위해 만들었습니다.</p>
+      <p><strong>공개</strong> 닉네임 · 사진 · 학력 · 이메일 · 관심 분야 · 프로젝트와 학습 기록 <span class="sep" aria-hidden="true"></span> <strong>비공개</strong> 전화번호 · 집 주소 · 생년월일</p>
+    </footer>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
