@@ -1,10 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- 아테나의 상징인 올빼미. 눈썹 선은 닉네임의 Λ를 뒤집은 모양 -->
-  <rect width="64" height="64" rx="14" fill="#0a0d14"/>
-  <path d="M11 15 L32 29 L53 15" fill="none" stroke="#f2f3f5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="20.5" cy="38" r="9" fill="none" stroke="#8ab4f8" stroke-width="4.5"/>
-  <circle cx="43.5" cy="38" r="9" fill="none" stroke="#8ab4f8" stroke-width="4.5"/>
-  <circle cx="20.5" cy="38" r="3.2" fill="#f2f3f5"/>
-  <circle cx="43.5" cy="38" r="3.2" fill="#f2f3f5"/>
-  <path d="M28 46 L36 46 L32 53 Z" fill="#f2f3f5"/>
+  <!-- 닉네임 0xΛTHΞNΛ의 Λ를 굵기 대비가 큰 세리프체로 그린 모노그램 -->
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="52">
+      <stop offset="0" stop-color="#fdf6e3"/>
+      <stop offset="1" stop-color="#c9a66b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="#0a0d14"/>
+  <path d="M30.4 13.5 H34.8 L49.6 48.6 H41 Z" fill="url(#g)"/>
+  <path d="M32 16.5 L18.2 48.6" fill="none" stroke="url(#g)" stroke-width="2.8"/>
+  <path d="M12.5 49.4 H24.5 M36.5 49.4 H54" fill="none" stroke="url(#g)" stroke-width="1.9" stroke-linecap="butt"/>
 </svg>
