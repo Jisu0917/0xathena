@@ -368,7 +368,9 @@ html[data-motion="on"] body::after {
   46%, 100% { transform: translateY(100vh); }
 }
 
-.owl-flyover { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:12; }
+/* 부엉이는 화면 밖으로 나오는 것이므로 상단 바를 포함한 모든 것보다 위에 그린다. 클릭은 통과시킨다. */
+.owl-flyover { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:30; }
+.page { transform-origin:50% 40vh; will-change:auto; }
 .motion-actions { display:flex; align-items:center; gap:.45rem; }
 .topbar { position:relative; z-index:13; }
 @media (max-width:440px) {
