@@ -311,15 +311,11 @@ article.panel p + p { margin-top: .85em; }
 .seal-stage::after { inset:5%; border:2px dashed #cfac7177; border-left:3px solid #ffe3a5; border-right:3px solid #8edac6; }
 .seal-frame { z-index:1; width:80%; }
 .athena-seal { display:block; width:100%; height:auto; filter:drop-shadow(0 6px 10px #0009); }
-.lab-result { position:relative; overflow:hidden; }
-.lab-result::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(transparent 90%,#86e8c725 98%,#96ffe0a6); }
 @keyframes aegis-orbit { to { transform:rotate(360deg); } }
 @keyframes bronze-light { 50% { transform:translateY(-5px); filter:brightness(1.22) drop-shadow(0 0 10px #dca55c55); } }
-@keyframes trace-review { from { transform:translateY(-85%); opacity:.7; } 90% {opacity:.7;} to { transform:translateY(0); opacity:0; } }
 html[data-motion="on"] .seal-stage::before { animation:aegis-orbit 8s linear infinite; }
 html[data-motion="on"] .seal-stage::after { animation:aegis-orbit 16s linear infinite reverse; }
 html[data-motion="on"] .seal-frame { animation:bronze-light 3.4s ease-in-out infinite; }
-html[data-motion="on"] .lab-result::after { animation:trace-review 3.4s ease-in-out infinite; }
 @media (max-width:700px) {
   .aegis { grid-template-columns:1fr; gap:1rem; text-align:center; }
   .seal-stage { grid-row:1; width:clamp(116px,32vw,172px); }
@@ -335,11 +331,35 @@ html[data-motion="on"] .lab-result::after { animation:trace-review 3.4s ease-in-
 .aegis { padding-block: 0; padding-right: clamp(16px, 4vw, 70px); }
 .aegis-copy { padding-block: clamp(24px, 4vw, 64px); }
 .athena-avatar { display:block; align-self:end; justify-self:end; height:clamp(270px,28vw,390px); width:auto; max-width:100%; object-fit:contain; object-position:bottom; }
-.profile .seal-stage { width:4.6rem; float:right; margin:0 0 .5rem .6rem; }
+.profile .seal-stage { width: min(80%, 12rem); margin: 0 auto 1.2rem; }
 .profile .facts { clear:both; }
 @media (max-width:700px) {
   .aegis { padding:0 18px; gap:0; }
   .aegis-copy { padding:25px 0 12px; }
   .athena-avatar { height:clamp(200px,53vw,280px); justify-self:center; }
   .aegis { background-position:center,62% center; }
+}
+
+/* 같은 배경을 정확히 포개어 회로의 원래 빛을 따라 밝힌다. */
+html[data-motion="on"] .aegis::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: inherit; filter: brightness(1.85) saturate(1.2);
+  mask-image: linear-gradient(105deg, transparent 39%, #000 50%, transparent 61%);
+  mask-size: 300% 100%; mask-repeat: no-repeat;
+  animation: circuit-light 5s ease-in-out infinite;
+}
+@keyframes circuit-light {
+  0% { mask-position: 85% 0; }
+  85%, 100% { mask-position: 15% 0; }
+}
+/* 현재 보이는 영역을 훑은 뒤 화면 바깥에서 쉰다. */
+html[data-motion="on"] body::after {
+  content: ""; position: fixed; z-index: 10; pointer-events: none;
+  inset: 0 0 auto; height: 24px;
+  background: linear-gradient(transparent, #73e3cf14 78%, #a6ffef99 94%, transparent);
+  animation: viewport-scan 12s linear infinite;
+}
+@keyframes viewport-scan {
+  0% { transform: translateY(-100%); }
+  46%, 100% { transform: translateY(100vh); }
 }
