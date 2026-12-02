@@ -292,70 +292,41 @@ article.panel p + p { margin-top: .85em; }
 :root { --bronze: #e6c58b; }
 .wordmark, .profile h1 { color: var(--bronze); }
 .profile h1 .note { color: var(--ink); }
-.portrait { border-color: var(--bronze); }
-.aegis {
-  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: center; isolation: isolate; overflow: hidden; position: relative;
-  padding: clamp(24px, 3vw, 52px) clamp(18px, 5vw, 84px);
-  border-block: 1px solid #8c744d;
-  background: linear-gradient(90deg,#040e19e6 0%,#071322ba 33%,transparent 57%,#03112175 100%), url("assets/athena-network.webp") center 28% / cover no-repeat, #041020;
-}
-.aegis::after { content:""; position:absolute; inset:8px; border:1px solid #bb9b5940; pointer-events:none; }
-.aegis .eyebrow { color:var(--bronze); }
-.aegis h2 { margin:.3em 0; font:600 clamp(2.4rem,4.3vw,5rem)/1.18 "Noto Serif KR","Batang",serif; letter-spacing:-.055em; }
-.aegis h2 em { font-style:normal; color:#f3dfb7; }
-.aegis-copy > p:last-child { color:#c5d0c6; }
-.seal-stage { position:relative; width:min(100%, 270px); aspect-ratio:1; justify-self:center; display:grid; place-items:center; }
-.seal-stage::before,.seal-stage::after { content:""; position:absolute; border-radius:50%; pointer-events:none; }
-.seal-stage::before { inset:0; border:1px solid #93805a; background:conic-gradient(from 30deg,transparent 55%,#d6a75d22 82%,#ffdf94aa 99%,transparent); }
-.seal-stage::after { inset:5%; border:2px dashed #cfac7177; border-left:3px solid #ffe3a5; border-right:3px solid #8edac6; }
-.seal-frame { z-index:1; width:80%; }
-.athena-seal { display:block; width:100%; height:auto; filter:drop-shadow(0 6px 10px #0009); }
-@keyframes aegis-orbit { to { transform:rotate(360deg); } }
-@keyframes bronze-light { 50% { transform:translateY(-5px); filter:brightness(1.22) drop-shadow(0 0 10px #dca55c55); } }
-html[data-motion="on"] .seal-stage::before { animation:aegis-orbit 8s linear infinite; }
-html[data-motion="on"] .seal-stage::after { animation:aegis-orbit 16s linear infinite reverse; }
-html[data-motion="on"] .seal-frame { animation:bronze-light 3.4s ease-in-out infinite; }
-@media (max-width:700px) {
-  .aegis { grid-template-columns:1fr; gap:1rem; text-align:center; }
-  .seal-stage { grid-row:1; width:clamp(116px,32vw,172px); }
-  .aegis .eyebrow { justify-content:center; }
-  .aegis h2 { font-size:clamp(2.1rem,7vw,3.1rem); }
-}
 
-@media (max-width:700px) {
-  .aegis { background-image: linear-gradient(0deg,#03101af2 5%,#03101ab5 50%,#03101a22),url("assets/athena-network.webp"); background-position:center,56% top; }
+/* ── 초상 카드: 회로 올빼미 배경 위에 초상을 두고, 모서리에 청동 문장을 붙인다 ── */
+.portrait-card {
+  position: relative; aspect-ratio: 1 / 0.96; isolation: isolate;
+  border: 1px solid #8c744d; border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, transparent 45%, #040e19e6 100%),
+    url("assets/athena-network.webp") 60% 32% / auto 150% no-repeat, #041020;
 }
+.portrait-card::after { content: ""; position: absolute; inset: 5px; border: 1px solid #bb9b5940; border-radius: 5px; pointer-events: none; }
+.athena-avatar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: block; height: 96%; width: auto; }
+.seal-stage { position: absolute; left: -0.75rem; bottom: -1.25rem; z-index: 2; width: 5.7rem; aspect-ratio: 1; display: grid; place-items: center; }
+.seal-stage::before, .seal-stage::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.seal-stage::before { inset: 0; border: 1px solid #93805a; background: conic-gradient(from 30deg, transparent 55%, #d6a75d22 82%, #ffdf94aa 99%, transparent); }
+.seal-stage::after { inset: 5%; border: 2px dashed #cfac7177; border-left: 3px solid #ffe3a5; border-right: 3px solid #8edac6; }
+.seal-frame { z-index: 1; width: 84%; }
+.athena-seal { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px #000b); }
+.profile h1 { margin-top: 1.75rem; }
+@keyframes aegis-orbit { to { transform: rotate(360deg); } }
+@keyframes bronze-light { 50% { transform: translateY(-3px); filter: brightness(1.22) drop-shadow(0 0 8px #dca55c55); } }
+html[data-motion="on"] .seal-stage::before { animation: aegis-orbit 8s linear infinite; }
+html[data-motion="on"] .seal-stage::after { animation: aegis-orbit 16s linear infinite reverse; }
+html[data-motion="on"] .seal-frame { animation: bronze-light 3.4s ease-in-out infinite; }
 
-/* 초상의 푸른 윤곽을 배너의 회로광과 연결한다. */
-.aegis { padding-block: 0; padding-right: clamp(16px, 4vw, 70px); }
-.aegis-copy { padding-block: clamp(24px, 4vw, 64px); }
-.athena-avatar { display:block; align-self:end; justify-self:end; height:clamp(270px,28vw,390px); width:auto; max-width:100%; object-fit:contain; object-position:bottom; }
-.profile .seal-stage { width: min(80%, 12rem); margin: 0 auto 1.2rem; }
-.profile .facts { clear:both; }
-@media (max-width:700px) {
-  .aegis { padding:0 18px; gap:0; }
-  .aegis-copy { padding:25px 0 12px; }
-  .athena-avatar { height:clamp(200px,53vw,280px); justify-self:center; }
-  .aegis { background-position:center,62% center; }
-}
+/* ── 가운데: 좌우명, 장점(근거)이 첫 화면에 오도록 ── */
+.motto { display: flex; align-items: center; gap: 0.65em; color: var(--bronze); font: 600 1.04rem/1.4 "Noto Serif KR", "Batang", serif; letter-spacing: -0.01em; }
+.motto::before { content: ""; width: 1.8em; height: 1px; background: currentColor; }
+.strengths .section-title { margin-top: 0; }
+.strengths .lab-result { margin-top: 1.5rem; }
+.strengths article .section-title { margin-top: 1.4rem; margin-bottom: 0.5rem; }
+.essay { margin-top: 1.2rem; border-top: 1px solid var(--line); }
+.essay summary { cursor: pointer; padding: 1rem 0.25rem; font-weight: 600; }
+@media (max-width: 1100px) { .portrait-card { max-width: 19rem; } }
+@media (max-width: 700px) { .portrait-card { margin-inline: auto; } }
 
-/* 정지 배경과 동영상의 구도를 맞춰 동작 전환 시 위치를 유지한다. */
-.owl-flight {
-  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
-  object-fit: cover; object-position: center 28%; opacity: 0; pointer-events: none;
-}
-html[data-motion="on"] .owl-flight.is-playing { opacity: 1; }
-.aegis::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg,#040e19e6 0%,#071322ba 33%,transparent 57%,#03112175 100%);
-  opacity: 0;
-}
-html[data-motion="on"] .aegis:has(.owl-flight.is-playing)::before { opacity: 1; }
-@media (max-width:700px) {
-  .owl-flight { object-position: 62% center; }
-  .aegis::before { background: linear-gradient(0deg,#03101af2 5%,#03101ab5 50%,#03101a22); }
-}
 /* 현재 보이는 영역을 훑은 뒤 화면 바깥에서 쉰다. */
 html[data-motion="on"] body::after {
   content: ""; position: fixed; z-index: 10; pointer-events: none;
@@ -367,13 +338,47 @@ html[data-motion="on"] body::after {
   0% { transform: translateY(-100%); }
   46%, 100% { transform: translateY(100vh); }
 }
+html.intro-running body::after { display: none; }
 
-/* 부엉이는 화면 밖으로 나오는 것이므로 상단 바를 포함한 모든 것보다 위에 그린다. 클릭은 통과시킨다. */
-.owl-flyover { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:30; }
-.page { transform-origin:50% 40vh; will-change:auto; }
-.motion-actions { display:flex; align-items:center; gap:.45rem; }
-.topbar { position:relative; z-index:13; }
-@media (max-width:440px) {
-  .mast-label { display:none; }
-  .motion-actions button { font-size:.8rem; padding-inline:.55rem; }
+.motion-actions { display: flex; align-items: center; gap: 0.45rem; }
+@media (max-width: 440px) {
+  .mast-label { display: none; }
+  .motion-actions button { font-size: 0.8rem; padding-inline: 0.55rem; }
+}
+
+/* ── 인트로: 화면 전체를 덮는 장식 층. 클릭은 통과시키고, 보조 기술에는 숨긴다 ── */
+.intro-layer { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; transition: opacity 0.25s ease; }
+.intro-layer[hidden] { display: none; }
+.intro-layer.is-leaving { opacity: 0; }
+.aegis-intro { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-hud, .intro-tag, .intro-title { position: absolute; margin: 0; }
+.intro-hud {
+  left: clamp(16px, 3vw, 48px); bottom: calc(7.2vh + 16px);
+  font: 500 0.82rem/1.55 ui-monospace, Consolas, monospace; letter-spacing: 0.02em; white-space: pre;
+  color: #8eeaff; text-shadow: 0 0 8px #2bb8ff88;
+  padding: 0.6rem 0.85rem; background: #040a12d9; border-left: 2px solid #2bb8ff; min-width: 24em;
+}
+.intro-tag {
+  right: clamp(16px, 3vw, 48px); top: calc(7.2vh + 14px);
+  font: 500 0.74rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.24em; color: #d9c08a;
+  animation: intro-fade 0.7s 0.2s both;
+}
+.intro-title {
+  left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 92vw; text-align: center; opacity: 0;
+  font: 600 clamp(1.7rem, 3.6vw, 3.6rem)/1.25 "Noto Serif KR", "Batang", serif; letter-spacing: -0.04em;
+  color: #f3dfb7; text-shadow: 0 0 28px #e6c58b66, 0 2px 0 #0008;
+}
+@keyframes intro-fade { from { opacity: 0; } }
+.intro-skip {
+  position: fixed; right: clamp(16px, 3vw, 48px); bottom: calc(7.2vh + 16px); z-index: 31;
+  font: inherit; font-size: 0.84rem; color: var(--ink); background: #0a1010d9;
+  border: 1px solid #8c744d; border-radius: 999px; padding: 0.4rem 0.95rem; cursor: pointer;
+}
+.intro-skip[hidden] { display: none; }
+.intro-skip:hover { background: #17211f; }
+.intro-skip kbd { margin-left: 0.4em; font: 500 0.78em ui-monospace, Consolas, monospace; color: var(--sub); }
+.page { transform-origin: 50% 40vh; }
+@media (max-width: 700px) {
+  .intro-hud { right: 16px; min-width: 0; font-size: 0.74rem; overflow: hidden; }
+  .intro-skip { top: calc(7.2vh + 8px); bottom: auto; left: 16px; right: auto; }
 }

@@ -8,32 +8,25 @@
   <meta name="description" content="취약점을 직접 만들고, 직접 뚫어 보며 배우는 0xATHENA(0xΛTHΞNΛ)의 자기소개 페이지">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css?v=owl-gl-1">
+  <link rel="stylesheet" href="style.css?v=aegis-3">
 </head>
 <body>
   <div class="page">
 
     <header class="topbar">
       <span class="wordmark" aria-label="0xATHENA">0xΛTHΞNΛ <span class="mast-label">/ SECURITY LAB</span></span>
-      <div class="motion-actions"><button type="button" class="motion-toggle owl-replay" hidden>비행 다시 보기</button>
+      <div class="motion-actions"><button type="button" class="motion-toggle intro-replay" hidden>인트로 다시 보기</button>
       <button type="button" class="motion-toggle" id="motionToggle" aria-pressed="false">움직임 줄이기</button></div>
     </header>
-
-    <section class="aegis" aria-labelledby="aegis-title">
-      <video class="owl-flight" muted playsinline loop preload="none" aria-hidden="true" data-src="assets/wing-blink.mp4"></video>
-      <div class="aegis-copy">
-        <p class="eyebrow">0xΛTHΞNΛ · 화이트 해커 포트폴리오</p>
-        <h2 id="aegis-title">지혜로 읽고,<br><em>정의를 위해 싸웁니다.</em></h2>
-        <p>공격자의 다음 수를 헤아리고, 지켜야 할 사람의 편에 섭니다.</p>
-      </div>
-      <img class="athena-avatar" src="assets/athena-winged.webp" data-motion-src="assets/portrait-blink.webp" width="640" height="640" fetchpriority="high" alt="올리브 머리띠와 흰 날개를 더한 박지수의 프로필 초상">
-    </section>
 
     <main class="grid">
 
       <!-- ① 소개 -->
       <section class="profile" aria-labelledby="profileName">
-        <div class="seal-stage"><div class="seal-frame"><img class="athena-seal" src="assets/athena-seal.webp" width="384" height="384" alt="아테나의 청동 투구와 창, 올리브 가지를 새긴 방패"></div></div>
+        <div class="portrait-card">
+          <img class="athena-avatar" src="assets/athena-winged.webp" data-motion-src="assets/portrait-blink.webp" width="640" height="640" fetchpriority="high" alt="올리브 머리띠와 흰 날개를 더한 박지수의 프로필 초상">
+          <div class="seal-stage"><div class="seal-frame"><img class="athena-seal" src="assets/athena-seal.webp" width="384" height="384" alt="아테나의 청동 투구와 창, 올리브 가지를 새긴 방패"></div></div>
+        </div>
         <h1 id="profileName" aria-label="활동명 아테나, 박지수">0xΛTHΞNΛ <small class="note">박지수</small></h1>
         <p class="role">모의 침투 · 보안 관제 지망</p>
         <div style="grid-column: 1 / -1">
@@ -48,38 +41,12 @@
       </section>
 
       <section class="hero" aria-labelledby="headline">
+        <p class="motto">지혜로 읽고, 정의를 위해 싸웁니다.</p>
         <h2 id="headline" class="headline">침투의 원인을 찾고,<br><em>방어를 검증합니다.</em></h2>
         <p class="lede">모의 침투와 보안 관제를 공부하는 박지수입니다. 같은 사건을 공격자와 방어자의 시점에서 살펴보고, 무엇이 달라졌는지 실습 기록으로 남깁니다.</p>
-        <div class="lab-result">
-          <h3>접근통제 실습 <span>KEYCLOAK</span></h3>
-          <p>같은 보호 페이지에 로그인한 두 계정의 접근 결과</p>
-          <dl><div><dt>개발자 역할</dt><dd>접근 허용</dd></div><div><dt>일반 역할</dt><dd>403 Forbidden</dd></div></dl>
-        </div>
       </section>
 
       <section class="strengths" aria-label="자기소개와 강점">
-        <details class="item">
-          <summary style="cursor: pointer; padding: 1rem 0; font-weight: 600">자기소개서 전문 읽기</summary>
-          <article class="panel" aria-label="화이트 해커 자기소개서">
-            <p>저는 서비스를 만들 때 익힌 디버깅 습관으로 취약점의 원인을 추적하는 박지수입니다. 숙명여대에서 IT공학을 전공했고, 지금은 웹 보안과 모의 침투를 공부하고 있습니다. 보안 관제에도 관심을 갖게 된 계기는 모의 침투 실습이었습니다. 공격에 성공한 제 화면에는 결과가 분명히 보였는데, 문득 반대편이 궁금했습니다. 서버를 지키는 사람은 무엇을 보고 제가 들어왔다는 걸 알아차릴 수 있을까? 그 질문에서 개인 프로젝트 「창과 방패」를 시작했습니다.</p>
-
-            <h3 class="section-title">불편하면 직접 만들고, 다른 사람이 쓸 수 있을 때까지 다듬습니다</h3>
-            <p>올리브영에서 마감 근무를 할 때, 세일 기간이면 손님들이 “어떻게 나눠 결제해야 제일 싸요?”라고 물었습니다. 같은 장바구니라도 쿠폰을 어느 상품에 적용하는지, 묶음 할인과 제외 상품이 어떻게 섞이는지에 따라 답이 달라졌습니다. 저도 계산대 앞에서 바로 답하기 어려워, 상품을 입력하면 결제 조합을 비교해 주는 앱을 직접 만들었습니다.</p>
-            <p>처음에는 앱이 알려 준 금액과 실제 결제 금액이 맞지 않는 경우가 있었습니다. 그럴 때마다 휴대폰으로 조건을 하나씩 바꿔 보며 어떤 조합에서 오차가 생기는지 찾아 고쳤습니다. 바코드를 찍어 상품 성분을 확인하고 비슷한 제품을 비교하는 판매 도우미 앱도 만들어 매장에서 사용했습니다. 동료들을 위해 사용 매뉴얼과 교육용 PPT를 만들었고, 퇴사할 때는 후임자에게 사용법을 인계했습니다. 이 경험은 제가 보안 보고서를 쓸 때도 지키고 싶은 기준이 됐습니다. 제가 자리를 비워도, 문서를 받은 사람이 다음 행동을 스스로 할 수 있어야 합니다.</p>
-
-            <h3 class="section-title">보안 실습에서 가장 기억에 남은 건 원인을 이해한 순간입니다</h3>
-            <p>Shellshock 실습에서 웹 요청을 보냈더니 서버에서 명령이 실행됐습니다. 실습은 성공했지만, 당시에는 누군가 “웹 요청에 적힌 글자를 대체 누가 명령으로 읽었나요?”라고 묻는다면 답할 수 없었습니다. 수업이 끝난 뒤 요청이 처리되는 과정을 다시 따라갔습니다. 웹 서버가 요청 헤더를 CGI의 환경변수로 전달하고, 취약한 Bash가 그 안의 함수 정의를 읽으면서 뒤에 붙은 문자열까지 명령으로 실행한다는 점을 이해했습니다. 그제야 왜 Bash를 업데이트하는 것이 근본적인 조치인지 제 말로 설명할 수 있었습니다.</p>
-            <p>접근통제 실습에서는 방어가 의도대로 동작한다는 증거를 찾아봤습니다. Keycloak으로 두 웹 앱의 로그인을 연동한 뒤, 역할이 다른 두 계정으로 같은 보호 페이지에 접근했습니다. 두 계정 모두 로그인에 성공했지만, 필요한 역할을 가진 계정만 페이지를 열 수 있었고 일반 계정에는 403 Forbidden이 돌아왔습니다. 설정 화면에서 역할을 부여한 것과 실제 사용자의 접근이 차단되는 것을 확인한 것은 서로 다른 단계였습니다. 이 경험을 바탕으로 실습 자료에도 설정 방법과 함께 어떤 계정으로 무엇을 확인해야 하는지 기록했습니다.</p>
-
-            <h3 class="section-title">「창과 방패」에서 같은 사건을 공격자와 방어자의 눈으로 봅니다</h3>
-            <p>「창과 방패」는 제가 기획하고 설계한 개인 프로젝트입니다. 먼저 완성 단계에 가까워진 3D 온라인 아레나 전투 게임에서는 두 플레이어가 창과 방패를 맡습니다. 처음 구상은 작전판에 카드를 배치하고 결과를 지켜보는 방식이었습니다. 그런데 그 방식으로는 제가 세미나에서 전하고 싶었던 판단 과정을 플레이어가 직접 경험하기 어려웠습니다. 그래서 창은 정찰 결과를 읽고 어느 성문으로 갈지 고르고, 방패는 관제 화면에 쌓이는 로그에서 의심스러운 행동을 찾아 대응하는 실시간 대전으로 바꿨습니다. 게임의 기획과 규칙은 제가 정했고, 화면과 코드 구현에는 AI를 활용했습니다.</p>
-            <p>이 게임과 짝을 이루는 작업이 가상머신에서 진행하는 보안 공방 아레나입니다. 여기서 제가 가장 중요하게 설계한 순간은 같은 공격을 두 번째로 시도할 때입니다. 첫 번째 시도에서 Ubuntu 서버의 약점과 남은 흔적을 확인하고, 방어 설정을 바꾼 뒤 같은 조건으로 다시 시도합니다. 그래야 어떤 조치가 실제로 그 경로를 막았는지 설명할 수 있기 때문입니다. 또 방어자가 가짜 접속 정보를 미끼로 두고, 누군가 그 정보를 사용했을 때 생기는 신호를 관찰하는 시나리오도 설계했습니다. 게임에서는 한 판의 전투로 보여 준 일을, 실습 아레나에서는 라운드별 로그와 조치 전후의 결과로 남기는 것이 목표입니다.</p>
-
-            <p>제가 가장 하고 싶은 일은 모의 침투입니다. 개발자가 기능을 어떤 의도로 만들었는지 헤아리고, 그 의도와 실제 동작이 갈라지는 조건을 찾는 일이 저와 잘 맞습니다. 취약점을 발견하면 개발자에게는 무엇을 고쳐야 하는지, 관제 담당자에게는 어떤 흔적을 살펴야 하는지 설명하고 싶습니다. 직접 만들어 본 경험을 바탕으로 약한 지점을 찾고, 고친 뒤에는 같은 조건에서 다시 확인하는 화이트 해커가 되겠습니다.</p>
-            <p class="evidence"><a href="https://github.com/Jisu0917/spear-and-shield">창과 방패 프로젝트 보기</a></p>
-          </article>
-        </details>
-
         <h3 class="section-title">나의 장점 <span>버튼을 누르면 근거가 펼쳐집니다</span></h3>
 
         <div class="accordion" id="accordion">
@@ -139,6 +106,34 @@
           </div>
 
         </div>
+
+        <div class="lab-result">
+          <h3>접근통제 실습 <span>KEYCLOAK</span></h3>
+          <p>같은 보호 페이지에 로그인한 두 계정의 접근 결과</p>
+          <dl><div><dt>개발자 역할</dt><dd>접근 허용</dd></div><div><dt>일반 역할</dt><dd>403 Forbidden</dd></div></dl>
+        </div>
+
+        <details class="item essay">
+          <summary>자기소개서 전문 읽기</summary>
+          <article class="panel" aria-label="화이트 해커 자기소개서">
+            <p>저는 서비스를 만들 때 익힌 디버깅 습관으로 취약점의 원인을 추적하는 박지수입니다. 숙명여대에서 IT공학을 전공했고, 지금은 웹 보안과 모의 침투를 공부하고 있습니다. 보안 관제에도 관심을 갖게 된 계기는 모의 침투 실습이었습니다. 공격에 성공한 제 화면에는 결과가 분명히 보였는데, 문득 반대편이 궁금했습니다. 서버를 지키는 사람은 무엇을 보고 제가 들어왔다는 걸 알아차릴 수 있을까? 그 질문에서 개인 프로젝트 「창과 방패」를 시작했습니다.</p>
+
+            <h3 class="section-title">불편하면 직접 만들고, 다른 사람이 쓸 수 있을 때까지 다듬습니다</h3>
+            <p>올리브영에서 마감 근무를 할 때, 세일 기간이면 손님들이 “어떻게 나눠 결제해야 제일 싸요?”라고 물었습니다. 같은 장바구니라도 쿠폰을 어느 상품에 적용하는지, 묶음 할인과 제외 상품이 어떻게 섞이는지에 따라 답이 달라졌습니다. 저도 계산대 앞에서 바로 답하기 어려워, 상품을 입력하면 결제 조합을 비교해 주는 앱을 직접 만들었습니다.</p>
+            <p>처음에는 앱이 알려 준 금액과 실제 결제 금액이 맞지 않는 경우가 있었습니다. 그럴 때마다 휴대폰으로 조건을 하나씩 바꿔 보며 어떤 조합에서 오차가 생기는지 찾아 고쳤습니다. 바코드를 찍어 상품 성분을 확인하고 비슷한 제품을 비교하는 판매 도우미 앱도 만들어 매장에서 사용했습니다. 동료들을 위해 사용 매뉴얼과 교육용 PPT를 만들었고, 퇴사할 때는 후임자에게 사용법을 인계했습니다. 이 경험은 제가 보안 보고서를 쓸 때도 지키고 싶은 기준이 됐습니다. 제가 자리를 비워도, 문서를 받은 사람이 다음 행동을 스스로 할 수 있어야 합니다.</p>
+
+            <h3 class="section-title">보안 실습에서 가장 기억에 남은 건 원인을 이해한 순간입니다</h3>
+            <p>Shellshock 실습에서 웹 요청을 보냈더니 서버에서 명령이 실행됐습니다. 실습은 성공했지만, 당시에는 누군가 “웹 요청에 적힌 글자를 대체 누가 명령으로 읽었나요?”라고 묻는다면 답할 수 없었습니다. 수업이 끝난 뒤 요청이 처리되는 과정을 다시 따라갔습니다. 웹 서버가 요청 헤더를 CGI의 환경변수로 전달하고, 취약한 Bash가 그 안의 함수 정의를 읽으면서 뒤에 붙은 문자열까지 명령으로 실행한다는 점을 이해했습니다. 그제야 왜 Bash를 업데이트하는 것이 근본적인 조치인지 제 말로 설명할 수 있었습니다.</p>
+            <p>접근통제 실습에서는 방어가 의도대로 동작한다는 증거를 찾아봤습니다. Keycloak으로 두 웹 앱의 로그인을 연동한 뒤, 역할이 다른 두 계정으로 같은 보호 페이지에 접근했습니다. 두 계정 모두 로그인에 성공했지만, 필요한 역할을 가진 계정만 페이지를 열 수 있었고 일반 계정에는 403 Forbidden이 돌아왔습니다. 설정 화면에서 역할을 부여한 것과 실제 사용자의 접근이 차단되는 것을 확인한 것은 서로 다른 단계였습니다. 이 경험을 바탕으로 실습 자료에도 설정 방법과 함께 어떤 계정으로 무엇을 확인해야 하는지 기록했습니다.</p>
+
+            <h3 class="section-title">「창과 방패」에서 같은 사건을 공격자와 방어자의 눈으로 봅니다</h3>
+            <p>「창과 방패」는 제가 기획하고 설계한 개인 프로젝트입니다. 먼저 완성 단계에 가까워진 3D 온라인 아레나 전투 게임에서는 두 플레이어가 창과 방패를 맡습니다. 처음 구상은 작전판에 카드를 배치하고 결과를 지켜보는 방식이었습니다. 그런데 그 방식으로는 제가 세미나에서 전하고 싶었던 판단 과정을 플레이어가 직접 경험하기 어려웠습니다. 그래서 창은 정찰 결과를 읽고 어느 성문으로 갈지 고르고, 방패는 관제 화면에 쌓이는 로그에서 의심스러운 행동을 찾아 대응하는 실시간 대전으로 바꿨습니다. 게임의 기획과 규칙은 제가 정했고, 화면과 코드 구현에는 AI를 활용했습니다.</p>
+            <p>이 게임과 짝을 이루는 작업이 가상머신에서 진행하는 보안 공방 아레나입니다. 여기서 제가 가장 중요하게 설계한 순간은 같은 공격을 두 번째로 시도할 때입니다. 첫 번째 시도에서 Ubuntu 서버의 약점과 남은 흔적을 확인하고, 방어 설정을 바꾼 뒤 같은 조건으로 다시 시도합니다. 그래야 어떤 조치가 실제로 그 경로를 막았는지 설명할 수 있기 때문입니다. 또 방어자가 가짜 접속 정보를 미끼로 두고, 누군가 그 정보를 사용했을 때 생기는 신호를 관찰하는 시나리오도 설계했습니다. 게임에서는 한 판의 전투로 보여 준 일을, 실습 아레나에서는 라운드별 로그와 조치 전후의 결과로 남기는 것이 목표입니다.</p>
+
+            <p>제가 가장 하고 싶은 일은 모의 침투입니다. 개발자가 기능을 어떤 의도로 만들었는지 헤아리고, 그 의도와 실제 동작이 갈라지는 조건을 찾는 일이 저와 잘 맞습니다. 취약점을 발견하면 개발자에게는 무엇을 고쳐야 하는지, 관제 담당자에게는 어떤 흔적을 살펴야 하는지 설명하고 싶습니다. 직접 만들어 본 경험을 바탕으로 약한 지점을 찾고, 고친 뒤에는 같은 조건에서 다시 확인하는 화이트 해커가 되겠습니다.</p>
+            <p class="evidence"><a href="https://github.com/Jisu0917/spear-and-shield">창과 방패 프로젝트 보기</a></p>
+          </article>
+        </details>
       </section>
 
       <!-- ③ 활동 -->
@@ -179,9 +174,15 @@
     </footer>
 
   </div>
-  <script src="script.js?v=aegis-2"></script>
-  <script src="owl-flight.js?v=blink-1"></script>
-  <canvas class="owl-flyover" hidden aria-hidden="true"></canvas>
-  <script src="owl-flyover.js?v=gl-1"></script>
+  <div class="intro-layer" hidden aria-hidden="true">
+    <canvas class="aegis-intro"></canvas>
+    <p class="intro-tag">ΑΘΗΝΑ // AEGIS PROTOCOL</p>
+    <pre class="intro-hud"></pre>
+    <p class="intro-title" data-text="지혜로 읽고, 정의를 위해 싸웁니다.">지혜로 읽고, 정의를 위해 싸웁니다.</p>
+  </div>
+  <button type="button" class="intro-skip" hidden>건너뛰기 <kbd>Esc</kbd></button>
+  <script src="script.js?v=aegis-3"></script>
+  <script src="portrait-blink.js?v=1"></script>
+  <script src="aegis-intro.js?v=1"></script>
 </body>
 </html>
