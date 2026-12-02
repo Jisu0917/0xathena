@@ -340,17 +340,21 @@ html[data-motion="on"] .seal-frame { animation:bronze-light 3.4s ease-in-out inf
   .aegis { background-position:center,62% center; }
 }
 
-/* 같은 배경을 정확히 포개어 회로의 원래 빛을 따라 밝힌다. */
-html[data-motion="on"] .aegis::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: inherit; filter: brightness(1.85) saturate(1.2);
-  mask-image: linear-gradient(105deg, transparent 39%, #000 50%, transparent 61%);
-  mask-size: 300% 100%; mask-repeat: no-repeat;
-  animation: circuit-light 5s ease-in-out infinite;
+/* 정지 배경과 동영상의 구도를 맞춰 동작 전환 시 위치를 유지한다. */
+.owl-flight {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 28%; opacity: 0; pointer-events: none;
 }
-@keyframes circuit-light {
-  0% { mask-position: 85% 0; }
-  85%, 100% { mask-position: 15% 0; }
+html[data-motion="on"] .owl-flight.is-playing { opacity: 1; }
+.aegis::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg,#040e19e6 0%,#071322ba 33%,transparent 57%,#03112175 100%);
+  opacity: 0;
+}
+html[data-motion="on"] .aegis:has(.owl-flight.is-playing)::before { opacity: 1; }
+@media (max-width:700px) {
+  .owl-flight { object-position: 62% center; }
+  .aegis::before { background: linear-gradient(0deg,#03101af2 5%,#03101ab5 50%,#03101a22); }
 }
 /* 현재 보이는 영역을 훑은 뒤 화면 바깥에서 쉰다. */
 html[data-motion="on"] body::after {
