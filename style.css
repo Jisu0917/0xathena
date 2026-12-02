@@ -287,3 +287,27 @@ article.panel p + p { margin-top: .85em; }
   .grid { grid-template-columns: minmax(0,1fr); grid-template-areas: "hero" "profile" "activity" "strengths"; }
   .headline { font-size: clamp(2.3rem,8vw,3.4rem); }
 }
+
+/* 청동 문장과 실습 기록의 민트색을 연결하는 표제 */
+:root { --bronze: #ddba7e; }
+.wordmark, .profile h1 { color: var(--bronze); }
+.profile h1 .note { color: var(--ink); }
+.hero-banner {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) clamp(76px, 10vw, 148px);
+  grid-template-areas: "title seal";
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 22px);
+  padding: clamp(16px, 2vw, 32px) 0;
+  border-block: 1px solid #685639;
+  background: radial-gradient(ellipse at 85% 65%, #a7814330, transparent 62%);
+}
+.hero-title { grid-area: title; }
+.athena-seal { grid-area: seal; width: 100%; height: auto; }
+.hero-banner .headline { font-size: clamp(1.9rem, 2.65vw, 3.1rem); }
+.hero-banner .eyebrow { color: var(--bronze); }
+.portrait { border-bottom-color: var(--bronze); }
+@media (max-width: 700px) {
+  .hero-banner { grid-template-columns: minmax(0,1fr) clamp(68px, 20vw, 110px); }
+  .hero-banner .headline { font-size: clamp(1.65rem, 5.25vw, 2.65rem); }
+}
