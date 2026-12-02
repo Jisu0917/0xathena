@@ -330,3 +330,16 @@ html[data-motion="on"] .lab-result::after { animation:trace-review 3.4s ease-in-
 @media (max-width:700px) {
   .aegis { background-image: linear-gradient(0deg,#03101af2 5%,#03101ab5 50%,#03101a22),url("assets/athena-network.webp"); background-position:center,56% top; }
 }
+
+/* 초상의 푸른 윤곽을 배너의 회로광과 연결한다. */
+.aegis { padding-block: 0; padding-right: clamp(16px, 4vw, 70px); }
+.aegis-copy { padding-block: clamp(24px, 4vw, 64px); }
+.athena-avatar { display:block; align-self:end; justify-self:end; height:clamp(270px,28vw,390px); width:auto; max-width:100%; object-fit:contain; object-position:bottom; }
+.profile .seal-stage { width:4.6rem; float:right; margin:0 0 .5rem .6rem; }
+.profile .facts { clear:both; }
+@media (max-width:700px) {
+  .aegis { padding:0 18px; gap:0; }
+  .aegis-copy { padding:25px 0 12px; }
+  .athena-avatar { height:clamp(200px,53vw,280px); justify-self:center; }
+  .aegis { background-position:center,62% center; }
+}
