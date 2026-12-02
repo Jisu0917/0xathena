@@ -1,10 +1,6 @@
-// 아레나 무대(밝은 테마): 한낮의 원형 경기장에서 창이 날아들고 청동 방패가 받아낸다.
-// 배경은 SVG로 그리고, 방패와 창은 WebGL2에서 실제 3D 좌표로 움직인다. 장면은 시각 t의 함수다.
+// 아레나 장면(밝은 테마의 인트로): 한낮의 원형 경기장에서 창이 날아들고 청동 방패가 받아낸다.
+// 배경은 SVG로 그리고, 방패와 창은 WebGL2에서 실제 3D 좌표로 움직인다. 장면은 시각 t의 함수이고, 재생은 intro.js가 맡는다.
 (() => {
-  const root = document.documentElement;
-  const host = document.querySelector('[data-stage="arena"]');
-  if (!host) return;
-  const frameBox = host.closest(".stage-frame");
   const W = 1280, H = 600, D = 570, VX = 640, VY = 320;
   const LOOP = 14.2, STILL = 11.2;
   const SPEAR_HALF = [1719 / 1254 / 2, 132 / 1254 / 2];
@@ -183,62 +179,6 @@
     return { pos, R: rotation(0.5 * Math.sin(k * Math.PI), 0.7 * Math.sin(k * Math.PI * 2) * (1 - k), spin + wob), half, front: k < 0.4 || gz > 0, planted: k >= 1, ground: gy, base: [gx, gy] };
   }
 
-  // ── WebGL ──
-  let gl = null, P = {}, quad = null, sparkVao = null, sparkBuffer = null, canvas = null, caption = null, owlPath = null, failed = false, built = false;
-  const images = { shield: new Image(), spear: new Image() };
-  let ready = false, requested = false;
-
-  function program(vs, fs) {
-    const make = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
-    const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, vs)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
-    return { p, u };
-  }
-  function texture(image, unit) {
-    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return t;
-  }
-
-  function build() {
-    if (built) return;
-    built = true;
-    host.innerHTML = `<div class="ar">${backdrop()}<canvas></canvas><p class="ar-caption">ΝΙΚΗ<small>니케 · 승리</small></p></div>`;
-    canvas = host.querySelector("canvas"); caption = host.querySelector(".ar-caption"); owlPath = host.querySelector(".ar-owl");
-    caption.style.opacity = "0";
-  }
-
-  function setup() {
-    gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
-    if (!gl) throw new Error("WebGL2 unavailable");
-    P.sprite = program(SPRITE_VS, SPRITE_FS); P.blob = program(BLOB_VS, BLOB_FS); P.spark = program(SPARK_VS, SPARK_FS);
-    quad = gl.createVertexArray(); gl.bindVertexArray(quad);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    for (const prog of [P.sprite, P.blob]) { const loc = gl.getAttribLocation(prog.p, "aQ"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); }
-    sparkVao = gl.createVertexArray(); gl.bindVertexArray(sparkVao);
-    sparkBuffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, 240 * 36 * 4, gl.DYNAMIC_DRAW);
-    const aP = gl.getAttribLocation(P.spark.p, "aP"), aC = gl.getAttribLocation(P.spark.p, "aC");
-    gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 24, 0);
-    gl.enableVertexAttribArray(aC); gl.vertexAttribPointer(aC, 4, gl.FLOAT, false, 24, 8);
-    gl.bindVertexArray(null);
-    texture(images.shield, 0); texture(images.spear, 1);
-    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  }
-
-  function resize() {
-    const scale = frameBox.clientWidth / W;
-    frameBox.style.setProperty("--stage-scale", String(scale));
-    if (!canvas) return;
-    const k = scale * Math.min(window.devicePixelRatio || 1, 2), cw = Math.max(2, Math.round(W * k)), ch = Math.max(2, Math.round(H * k));
-    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-  }
-
   // 불티는 결정적으로 만든다: 같은 시각에는 언제나 같은 모양
   const chips = THROWS.map((th, n) => Array.from({ length: 46 }, (_, i) => {
     const r = x => { const s = Math.sin((n * 131 + i * 17 + x) * 12.9898) * 43758.5453; return s - Math.floor(s); };
@@ -246,116 +186,158 @@
     return { vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 140, life: 0.3 + r(3) * 0.7, w: 0.8 + r(4) * 1.6, bright: r(5) > 0.5 };
   }));
 
-  function render(t) {
-    if (!gl) return;
-    const fade = smooth(t / 0.45) * (1 - smooth((t - (LOOP - 0.9)) / 0.7));
-    const size = 244, light = (() => { const v = [0.46, -0.60, 0.65], n = Math.hypot(...v); return v.map(x => x / n); })();
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  // ── 그림 두 장은 장면들이 함께 쓴다 ──
+  const images = { shield: new Image(), spear: new Image() };
+  let imagesReady = false, imagesRequested = false;
+  const waiting = [];
+  function whenReady(done) {
+    if (imagesReady) { done(); return; }
+    waiting.push(done);
+    if (imagesRequested) return;
+    imagesRequested = true;
+    let left = 2;
+    const loaded = () => { if (--left === 0) { imagesReady = true; waiting.splice(0).forEach(f => f()); } };
+    images.shield.onload = images.spear.onload = loaded;
+    images.shield.src = "assets/aegis-shield.webp"; images.spear.src = "assets/aegis-spear.webp";
+  }
 
-    const sp = shieldPose(t), spos = toWorld(sp.x, sp.y, sp.z), sR = rotation(sp.rx, sp.ry, sp.rz);
-    const spears = THROWS.map(th => spearState(th, t, size));
-    const blob = (x, y, w, h, color, mode) => {
-      gl.useProgram(P.blob.p); gl.bindVertexArray(quad);
-      gl.uniform2f(P.blob.u.uView, W, H); gl.uniform2f(P.blob.u.uAt, x, y); gl.uniform2f(P.blob.u.uSize, w, h);
-      gl.uniform4f(P.blob.u.uColor, color[0], color[1], color[2], color[3] * fade); gl.uniform1f(P.blob.u.uMode, mode || 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    };
-    const sprite = (unit, tex, world, half, R, layers, thick, alpha, heat) => {
-      gl.useProgram(P.sprite.p); gl.bindVertexArray(quad);
-      const U = P.sprite.u;
-      gl.uniform2f(U.uView, W, H); gl.uniform2f(U.uVanish, VX, VY); gl.uniform1f(U.uD, D);
-      gl.uniform3f(U.uLight, light[0], light[1], light[2]);
-      gl.uniform1i(U.uTex, unit); gl.uniform2f(U.uTexel, 1.6 / tex[0], 1.6 / tex[1]);
-      gl.uniform3f(U.uPos, world[0], world[1], world[2]); gl.uniform2f(U.uHalf, half[0], half[1]);
-      gl.uniformMatrix3fv(U.uR, false, R); gl.uniform1f(U.uHeat, heat || 0);
-      for (let i = 0; i < layers; i++) {
-        const back = layers > 1 ? 1 - i / (layers - 1) : 0;
-        gl.uniform1f(U.uZ, -thick * back); gl.uniform1f(U.uShade, back > 0 ? 0.36 + 0.30 * (1 - back) : 1);
-        gl.uniform1f(U.uCut, back > 0 ? 1 : 0); gl.uniform1f(U.uAlpha, alpha * fade);
+  // ── 장면 하나를 host 안에 만들고, 시각 t의 화면을 그리는 render를 돌려준다 ──
+  function create(host) {
+    let gl = null, quad = null, sparkVao = null, sparkBuffer = null, failed = false;
+    const P = {};
+    host.innerHTML = `<div class="ar">${backdrop()}<canvas></canvas><p class="ar-caption">ΝΙΚΗ<small>니케 · 승리</small></p></div>`;
+    const canvas = host.querySelector("canvas"), caption = host.querySelector(".ar-caption"), owlPath = host.querySelector(".ar-owl");
+    caption.style.opacity = "0";
+
+    function program(vs, fs) {
+      const make = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+      const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, vs)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+      return { p, u };
+    }
+    function texture(image, unit) {
+      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+    function setup() {
+      gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
+      if (!gl) throw new Error("WebGL2 unavailable");
+      P.sprite = program(SPRITE_VS, SPRITE_FS); P.blob = program(BLOB_VS, BLOB_FS); P.spark = program(SPARK_VS, SPARK_FS);
+      quad = gl.createVertexArray(); gl.bindVertexArray(quad);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      for (const prog of [P.sprite, P.blob]) { const loc = gl.getAttribLocation(prog.p, "aQ"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); }
+      sparkVao = gl.createVertexArray(); gl.bindVertexArray(sparkVao);
+      sparkBuffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, 240 * 36 * 4, gl.DYNAMIC_DRAW);
+      const aP = gl.getAttribLocation(P.spark.p, "aP"), aC = gl.getAttribLocation(P.spark.p, "aC");
+      gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(aC); gl.vertexAttribPointer(aC, 4, gl.FLOAT, false, 24, 8);
+      gl.bindVertexArray(null);
+      texture(images.shield, 0); texture(images.spear, 1);
+      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
+    // 화면에 보이는 크기에 맞춰 캔버스 해상도를 정한다
+    function resize(scale) {
+      const k = scale * Math.min(window.devicePixelRatio || 1, 2), cw = Math.max(2, Math.round(W * k)), ch = Math.max(2, Math.round(H * k));
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    }
+
+    function render(t) {
+      if (!imagesReady || failed) return;
+      if (!gl) { try { setup(); } catch (error) { failed = true; console.warn("아레나 장면을 건너뜁니다:", error.message); return; } }
+      const fade = 1;
+      const size = 244, light = (() => { const v = [0.46, -0.60, 0.65], n = Math.hypot(...v); return v.map(x => x / n); })();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+
+      const sp = shieldPose(t), spos = toWorld(sp.x, sp.y, sp.z), sR = rotation(sp.rx, sp.ry, sp.rz);
+      const spears = THROWS.map(th => spearState(th, t, size));
+      const blob = (x, y, w, h, color, mode) => {
+        gl.useProgram(P.blob.p); gl.bindVertexArray(quad);
+        gl.uniform2f(P.blob.u.uView, W, H); gl.uniform2f(P.blob.u.uAt, x, y); gl.uniform2f(P.blob.u.uSize, w, h);
+        gl.uniform4f(P.blob.u.uColor, color[0], color[1], color[2], color[3] * fade); gl.uniform1f(P.blob.u.uMode, mode || 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
-    };
+      };
+      const sprite = (unit, tex, world, half, R, layers, thick, alpha, heat) => {
+        gl.useProgram(P.sprite.p); gl.bindVertexArray(quad);
+        const U = P.sprite.u;
+        gl.uniform2f(U.uView, W, H); gl.uniform2f(U.uVanish, VX, VY); gl.uniform1f(U.uD, D);
+        gl.uniform3f(U.uLight, light[0], light[1], light[2]);
+        gl.uniform1i(U.uTex, unit); gl.uniform2f(U.uTexel, 1.6 / tex[0], 1.6 / tex[1]);
+        gl.uniform3f(U.uPos, world[0], world[1], world[2]); gl.uniform2f(U.uHalf, half[0], half[1]);
+        gl.uniformMatrix3fv(U.uR, false, R); gl.uniform1f(U.uHeat, heat || 0);
+        for (let i = 0; i < layers; i++) {
+          const back = layers > 1 ? 1 - i / (layers - 1) : 0;
+          gl.uniform1f(U.uZ, -thick * back); gl.uniform1f(U.uShade, back > 0 ? 0.36 + 0.30 * (1 - back) : 1);
+          gl.uniform1f(U.uCut, back > 0 ? 1 : 0); gl.uniform1f(U.uAlpha, alpha * fade);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+      };
 
-    // 1) 모래 위의 그림자
-    const lift = clamp(sp.z / D);
-    blob(sp.x + 26 + 70 * lift, 512 + 40 * lift, 150 + 60 * lift, 22 + 8 * lift, [0.22, 0.15, 0.05, 0.30]);
-    spears.forEach(s => {
-      if (!s) return;
-      if (s.planted) blob(s.base[0] + 34, s.base[1] + 4, 60, 8, [0.22, 0.15, 0.05, 0.26]);
-      else if (s.flying) { const k = D / (D - s.pos[2]), sx = VX + (s.pos[0] - VX) * k, h = clamp((520 - (VY + (s.pos[1] - VY) * k)) / 420); blob(sx + 30, 524, 120 * k * (1 - 0.5 * h), 9, [0.22, 0.15, 0.05, 0.22 * (1 - 0.7 * h)]); }
-    });
+      // 1) 모래 위의 그림자
+      const lift = clamp(sp.z / D);
+      blob(sp.x + 26 + 70 * lift, 512 + 40 * lift, 150 + 60 * lift, 22 + 8 * lift, [0.22, 0.15, 0.05, 0.30]);
+      spears.forEach(s => {
+        if (!s) return;
+        if (s.planted) blob(s.base[0] + 34, s.base[1] + 4, 60, 8, [0.22, 0.15, 0.05, 0.26]);
+        else if (s.flying) { const k = D / (D - s.pos[2]), sx = VX + (s.pos[0] - VX) * k, h = clamp((520 - (VY + (s.pos[1] - VY) * k)) / 420); blob(sx + 30, 524, 120 * k * (1 - 0.5 * h), 9, [0.22, 0.15, 0.05, 0.22 * (1 - 0.7 * h)]); }
+      });
 
-    // 2) 뒤쪽 창 → 방패 → 앞쪽 창.  꽂힌 창은 모래 아래 부분을 잘라 낸다.
-    const drawSpear = s => {
-      if (s.planted || (s.ground && !s.flying)) {
-        gl.enable(gl.SCISSOR_TEST);
-        const px = canvas.height / H, cut = s.planted ? s.ground : H;
-        gl.scissor(0, Math.round((H - cut) * px), canvas.width, canvas.height);
-      }
-      sprite(1, [1719, 132], s.pos, s.half, s.R, 3, 0.008 * size, s.alpha === undefined ? 1 : s.alpha, 0);
-      gl.disable(gl.SCISSOR_TEST);
-      if (s.planted) blob(s.base[0], s.base[1] + 1, 34, 7, [0.80, 0.67, 0.42, 0.95]);          // 꽂힌 자리에 쌓인 모래
-    };
-    spears.forEach(s => { if (s && !s.front) drawSpear(s); });
-    let heat = 0;
-    THROWS.forEach(th => { const a = t - th.hitT; if (a > 0) heat = Math.max(heat, 0.5 * Math.exp(-a * 7)); });
-    sprite(0, [1024, 1024], spos, [size / 2, size / 2], sR, 9, 0.045 * size, 1, heat);
-    spears.forEach(s => { if (s && s.front) drawSpear(s); });
+      // 2) 뒤쪽 창 → 방패 → 앞쪽 창.  꽂힌 창은 모래 아래 부분을 잘라 낸다.
+      const drawSpear = s => {
+        if (s.planted || (s.ground && !s.flying)) {
+          gl.enable(gl.SCISSOR_TEST);
+          const px = canvas.height / H, cut = s.planted ? s.ground : H;
+          gl.scissor(0, Math.round((H - cut) * px), canvas.width, canvas.height);
+        }
+        sprite(1, [1719, 132], s.pos, s.half, s.R, 3, 0.008 * size, s.alpha === undefined ? 1 : s.alpha, 0);
+        gl.disable(gl.SCISSOR_TEST);
+        if (s.planted) blob(s.base[0], s.base[1] + 1, 34, 7, [0.80, 0.67, 0.42, 0.95]);          // 꽂힌 자리에 쌓인 모래
+      };
+      spears.forEach(s => { if (s && !s.front) drawSpear(s); });
+      let heat = 0;
+      THROWS.forEach(th => { const a = t - th.hitT; if (a > 0) heat = Math.max(heat, 0.5 * Math.exp(-a * 7)); });
+      sprite(0, [1024, 1024], spos, [size / 2, size / 2], sR, 9, 0.045 * size, 1, heat);
+      spears.forEach(s => { if (s && s.front) drawSpear(s); });
 
-    // 3) 맞는 순간: 섬광, 퍼지는 먼지 고리, 튀는 청동 조각
-    const verts = [];
-    THROWS.forEach((th, n) => {
-      const a = t - th.hitT;
-      if (a <= 0 || a > 1.1) return;
-      const k = D / (D - th.hit[2]), hx = th.hit[0], hy = th.hit[1], big = n === 3 ? 1.7 : 1;
-      if (a < 0.30) blob(hx, hy, 150 * big * (0.5 + a * 3), 150 * big * (0.5 + a * 3), [1, 0.98, 0.86, 1 - a / 0.30], 1);
-      if (a < 0.55) blob(hx, hy, (40 + 420 * a) * big, (40 + 420 * a) * big, [0.72, 0.55, 0.28, 0.55 * (1 - a / 0.55)], 2);
-      if (a < 0.9) blob(hx - 20, hy + 20, 60 + 150 * a, 44 + 90 * a, [0.86, 0.76, 0.55, 0.40 * (1 - a / 0.9)]);
-      for (const c of chips[n]) {
-        const q = a / c.life; if (q >= 1) continue;
-        const drag = (1 - Math.exp(-a * 2.2)) / 2.2, x = hx + c.vx * drag * big, y = hy + c.vy * drag * big + 520 * a * a;
-        const vx = c.vx * Math.exp(-a * 2.2), vy = c.vy * Math.exp(-a * 2.2) + 1040 * a, sp2 = Math.hypot(vx, vy) || 1;
-        const nx = -vy / sp2 * c.w, ny = vx / sp2 * c.w, tx = x - vx * 0.045, ty = y - vy * 0.045, al = (1 - q) * fade;
-        const col = c.bright ? [1.0 * al, 0.96 * al, 0.80 * al, al] : [0.42 * al, 0.25 * al, 0.05 * al, al];
-        for (const [px, py, aa] of [[x + nx, y + ny, 1], [x - nx, y - ny, 1], [tx, ty, 0], [x + nx, y + ny, 1], [tx, ty, 0], [x - nx, y - ny, 1]]) verts.push(px, py, col[0] * aa, col[1] * aa, col[2] * aa, col[3] * aa);
+      // 3) 맞는 순간: 섬광, 퍼지는 먼지 고리, 튀는 청동 조각
+      const verts = [];
+      THROWS.forEach((th, n) => {
+        const a = t - th.hitT;
+        if (a <= 0 || a > 1.1) return;
+        const k = D / (D - th.hit[2]), hx = th.hit[0], hy = th.hit[1], big = n === 3 ? 1.7 : 1;
+        if (a < 0.30) blob(hx, hy, 150 * big * (0.5 + a * 3), 150 * big * (0.5 + a * 3), [1, 0.98, 0.86, 1 - a / 0.30], 1);
+        if (a < 0.55) blob(hx, hy, (40 + 420 * a) * big, (40 + 420 * a) * big, [0.72, 0.55, 0.28, 0.55 * (1 - a / 0.55)], 2);
+        if (a < 0.9) blob(hx - 20, hy + 20, 60 + 150 * a, 44 + 90 * a, [0.86, 0.76, 0.55, 0.40 * (1 - a / 0.9)]);
+        for (const c of chips[n]) {
+          const q = a / c.life; if (q >= 1) continue;
+          const drag = (1 - Math.exp(-a * 2.2)) / 2.2, x = hx + c.vx * drag * big, y = hy + c.vy * drag * big + 520 * a * a;
+          const vx = c.vx * Math.exp(-a * 2.2), vy = c.vy * Math.exp(-a * 2.2) + 1040 * a, sp2 = Math.hypot(vx, vy) || 1;
+          const nx = -vy / sp2 * c.w, ny = vx / sp2 * c.w, tx = x - vx * 0.045, ty = y - vy * 0.045, al = (1 - q) * fade;
+          const col = c.bright ? [1.0 * al, 0.96 * al, 0.80 * al, al] : [0.42 * al, 0.25 * al, 0.05 * al, al];
+          for (const [px, py, aa] of [[x + nx, y + ny, 1], [x - nx, y - ny, 1], [tx, ty, 0], [x + nx, y + ny, 1], [tx, ty, 0], [x - nx, y - ny, 1]]) verts.push(px, py, col[0] * aa, col[1] * aa, col[2] * aa, col[3] * aa);
+        }
+        void k;
+      });
+      if (verts.length) {
+        const buf = new Float32Array(verts.slice(0, 240 * 36));
+        gl.useProgram(P.spark.p); gl.bindVertexArray(sparkVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf);
+        gl.uniform2f(P.spark.u.uView, W, H);
+        gl.drawArrays(gl.TRIANGLES, 0, buf.length / 6);
       }
-      void k;
-    });
-    if (verts.length) {
-      const buf = new Float32Array(verts.slice(0, 240 * 36));
-      gl.useProgram(P.spark.p); gl.bindVertexArray(sparkVao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf);
-      gl.uniform2f(P.spark.u.uView, W, H);
-      gl.drawArrays(gl.TRIANGLES, 0, buf.length / 6);
+      gl.bindVertexArray(null);
+
+      caption.style.opacity = String(smooth((t - 9.9) / 0.6) * (1 - smooth((t - (LOOP - 1.3)) / 0.5)));
+      owlPath.setAttribute("transform", `translate(${(-80 + ((t * 46) % 1500)).toFixed(1)} ${(150 + Math.sin(t * 0.9) * 14).toFixed(1)}) scale(1 ${(0.75 + 0.5 * Math.sin(t * 6)).toFixed(2)})`);
     }
-    gl.bindVertexArray(null);
-
-    caption.style.opacity = String(smooth((t - 9.9) / 0.6) * (1 - smooth((t - (LOOP - 1.3)) / 0.5)));
-    owlPath.setAttribute("transform", `translate(${(-80 + ((t * 46) % 1500)).toFixed(1)} ${(150 + Math.sin(t * 0.9) * 14).toFixed(1)}) scale(1 ${(0.75 + 0.5 * Math.sin(t * 6)).toFixed(2)})`);
+    return { render, resize, loop: LOOP, still: STILL, whenReady };
   }
 
-  // ── 재생 제어: 밝은 테마이고, 움직임이 켜져 있고, 화면에 보일 때만 돈다 ──
-  let frame = 0, visible = false, origin = 0;
-  function loop(now) { render(((now - origin) / 1000) % LOOP); frame = requestAnimationFrame(loop); }
-  function sync() {
-    cancelAnimationFrame(frame); frame = 0;
-    if (root.dataset.theme !== "light") return;
-    build(); resize();
-    if (!requested) {
-      requested = true; let left = 2;
-      const done = () => { if (--left === 0) { ready = true; sync(); } };
-      images.shield.onload = images.spear.onload = done;
-      images.shield.src = "assets/aegis-shield.webp"; images.spear.src = "assets/aegis-spear.webp";
-    }
-    if (!ready || failed) return;
-    if (!gl) { try { setup(); } catch (error) { failed = true; console.warn("아레나 장면을 건너뜁니다:", error.message); return; } }
-    if (root.dataset.motion === "on" && visible && !document.hidden) { origin = performance.now(); frame = requestAnimationFrame(loop); }
-    else render(STILL);
-  }
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.15 }).observe(frameBox);
-  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-motion", "data-theme"] });
-  new ResizeObserver(() => { resize(); if (gl && !frame && root.dataset.theme === "light") render(STILL); }).observe(frameBox);
-  document.addEventListener("visibilitychange", sync);
-  sync();
+  (window.AegisScenes = window.AegisScenes || {}).arena = create;
 })();

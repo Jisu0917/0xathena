@@ -347,30 +347,17 @@ html.intro-running body::after { display: none; }
 }
 
 /* ── 인트로: 화면 전체를 덮는 장식 층. 클릭은 통과시키고, 보조 기술에는 숨긴다 ── */
-.intro-layer { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; transition: opacity 0.25s ease; }
+.intro-layer { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; background: #03070c; transition: opacity 0.25s ease; }
 .intro-layer[hidden] { display: none; }
 .intro-layer.is-leaving { opacity: 0; }
-.aegis-intro { position: absolute; inset: 0; width: 100%; height: 100%; }
-.intro-hud, .intro-tag, .intro-title { position: absolute; margin: 0; }
-.intro-hud {
-  left: clamp(16px, 3vw, 48px); bottom: calc(7.2vh + 16px);
-  font: 500 0.82rem/1.55 ui-monospace, Consolas, monospace; letter-spacing: 0.02em; white-space: pre;
-  color: #8eeaff; text-shadow: 0 0 8px #2bb8ff88;
-  padding: 0.6rem 0.85rem; background: #040a12d9; border-left: 2px solid #2bb8ff; min-width: 24em;
-}
-.intro-tag {
-  right: clamp(16px, 3vw, 48px); top: calc(7.2vh + 14px);
-  font: 500 0.74rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.24em; color: #d9c08a;
-  animation: intro-fade 0.7s 0.2s both;
-}
 .intro-title {
+  position: absolute; margin: 0;
   left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 92vw; text-align: center; opacity: 0;
   font: 600 clamp(1.7rem, 3.6vw, 3.6rem)/1.25 "Noto Serif KR", "Batang", serif; letter-spacing: -0.04em;
   color: #f3dfb7; text-shadow: 0 0 28px #e6c58b66, 0 2px 0 #0008;
 }
-@keyframes intro-fade { from { opacity: 0; } }
 .intro-skip {
-  position: fixed; right: clamp(16px, 3vw, 48px); bottom: calc(7.2vh + 16px); z-index: 31;
+  position: fixed; right: clamp(16px, 3vw, 48px); bottom: 20px; z-index: 31;
   font: inherit; font-size: 0.84rem; color: var(--ink); background: #0a1010d9;
   border: 1px solid #8c744d; border-radius: 999px; padding: 0.4rem 0.95rem; cursor: pointer;
 }
@@ -379,8 +366,7 @@ html.intro-running body::after { display: none; }
 .intro-skip kbd { margin-left: 0.4em; font: 500 0.78em ui-monospace, Consolas, monospace; color: var(--sub); }
 .page { transform-origin: 50% 40vh; }
 @media (max-width: 700px) {
-  .intro-hud { right: 16px; min-width: 0; font-size: 0.74rem; overflow: hidden; }
-  .intro-skip { top: calc(7.2vh + 8px); bottom: auto; left: 16px; right: auto; }
+  .intro-skip { top: 16px; bottom: auto; left: 16px; right: auto; }
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -417,7 +403,7 @@ html[data-motion="off"] .theme-side { transition: none; }
 /* 밝은 테마에서 색이 박혀 있던 곳들 */
 [data-theme="light"] body { background: radial-gradient(120% 80% at 80% -10%, #fff8e6 0%, transparent 55%), var(--bg); }
 [data-theme="light"] body::after { display: none; }
-[data-theme="light"] .headline, [data-theme="light"] .stage-title { font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", serif; letter-spacing: -0.04em; }
+[data-theme="light"] .headline { font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", serif; letter-spacing: -0.04em; }
 [data-theme="light"] .lab-result { background: #efe7d5; }
 [data-theme="light"] .lab-result dl > div:last-child dd { color: #9a3d12; }
 [data-theme="light"] .works a[href*="onrender.com"] { color: #ffffff; }
@@ -438,30 +424,7 @@ html[data-motion="off"] .theme-side { transition: none; }
 .intro-skip { color: #f2f3f5; }
 .intro-skip kbd { color: #9aa3b2; }
 
-/* 첫 화면에서 무대로 내려가는 길 */
-.stage-cue { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--line); font-size: 0.9rem; }
-.stage-cue a::after { content: " ↓"; }
-html[data-motion="on"] { scroll-behavior: smooth; }
-
-/* ── ④ 무대 ─────────────────────────────── */
-.stage { padding: clamp(10px, 2vh, 24px) 0 clamp(20px, 3.5vh, 44px); }
-.stage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.6rem; margin-bottom: 0.9rem; }
-.stage-title { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; color: var(--bronze); white-space: nowrap; }
-.stage-title em { margin-left: 0.6em; font-style: normal; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
-.stage-desc { flex: 1 1 28rem; color: var(--sub); font-size: 0.95rem; max-width: 58em; }
-.stage-frame { position: relative; aspect-ratio: 1280 / 600; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #050a10; }
-[data-theme="light"] .stage-frame { background: #e9d9b4; border-color: #a98447; }
-.stage-view { position: absolute; inset: 0; }
-[data-theme="dark"] .stage-arena, [data-theme="light"] .stage-cyber { display: none; }
-.stage-canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 600px; transform-origin: 0 0; transform: scale(var(--stage-scale, 1)); }
-.stage-legend { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; font-size: 0.86rem; color: var(--sub); counter-reset: none; }
-.stage-legend li { flex: 1 1 8.5rem; padding: 0.45rem 0.7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
-.stage-legend b { display: block; color: var(--ink); font-weight: 600; }
-.stage-legend .is-cut { border-color: var(--link); }
-.stage-legend .is-cut b { color: var(--link); }
-.stage-legend .is-void b { text-decoration: line-through; }
-
-/* ── 킬체인 무대(어두운 테마) ── */
+/* ── 킬체인 장면(어두운 테마의 인트로) ── */
 .cy { position: absolute; inset: 0; font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; color: #c9d4e0; overflow: hidden;
   background:
     linear-gradient(#1b2a3a55 1px, transparent 1px) 0 0 / 40px 40px,
@@ -512,7 +475,7 @@ html[data-motion="on"] { scroll-behavior: smooth; }
 .cy-stamp { position: absolute; left: 50%; top: 300px; transform: translate(-50%, -50%) rotate(-4deg); padding: 10px 26px; font-size: 34px; font-weight: 800; letter-spacing: 0.12em; white-space: nowrap;
   color: #4fd8ff; border: 3px solid #4fd8ff; border-radius: 6px; background: #04121bd9; text-shadow: 0 0 18px #4fd8ff88; box-shadow: 0 0 30px #4fd8ff33; }
 
-/* ── 아레나 무대(밝은 테마) ── */
+/* ── 아레나 장면(밝은 테마의 인트로) ── */
 .ar { position: absolute; inset: 0; overflow: hidden; }
 .ar svg, .ar canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 600px; }
 .ar-rays { transform-origin: 1045px 112px; }
@@ -520,10 +483,18 @@ html[data-motion="on"] .ar-rays { animation: aegis-orbit 90s linear infinite; }
 .ar-caption { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font: 700 44px/1 "Noto Serif KR", "Nanum Myeongjo", "Batang", serif; letter-spacing: 0.5em; text-indent: 0.5em; color: #6a3f0a; text-shadow: 0 1px 0 #fff8; }
 .ar-caption small { display: block; margin-top: 12px; font: 600 15px/1 inherit; font-family: inherit; letter-spacing: 0.28em; text-indent: 0.28em; color: #5a4a2a; }
 .topbar { position: relative; }
-.stage-legend { list-style: none; padding: 0; }
 
 /* 인트로는 버튼을 눌러야 재생된다. 아직 보지 않았을 때는 버튼이 눈에 띄게 한다. */
 .intro-replay { border-color: var(--bronze); color: var(--bronze); font-weight: 600; }
 .intro-replay::before { content: "▶"; margin-right: 0.45em; font-size: 0.8em; }
 html[data-motion="on"] .intro-replay.is-fresh { animation: intro-invite 2.4s ease-in-out infinite; }
 @keyframes intro-invite { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bronze) 28%, transparent); } }
+
+/* 인트로의 틀: 1280×600 장면을 화면에 맞게 키우고, 남는 위아래는 띠로 둔다 */
+.intro-layer[data-scene="arena"] { background: #efe4cc; }
+.intro-frame { position: absolute; overflow: hidden; box-shadow: 0 0 0 1px #8c744d66; }
+.intro-host { position: absolute; left: 0; top: 0; width: 1280px; height: 600px; transform-origin: 0 0; transform: scale(var(--intro-scale, 1)); }
+.intro-host[hidden] { display: none; }
+.intro-veil { position: absolute; inset: 0; background: #03070c; opacity: 0; }
+.intro-layer[data-scene="arena"] .intro-veil { background: #f4efe4; }
+.intro-layer[data-scene="arena"] .intro-title { color: #6a3f0a; text-shadow: 0 1px 0 #ffffffaa; }

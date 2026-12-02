@@ -1,11 +1,6 @@
-// 킬체인 무대(어두운 테마): 허가된 실습망에서 공격 7단계가 진행되고, 관제와 AI 에이전트가 6단계에서 끊어 낸 뒤 재검증까지 한다.
-// 모든 장면을 시각 t의 함수로 그려서, 어느 시점이든 같은 화면이 나온다.
+// 킬체인 장면(어두운 테마의 인트로): 허가된 실습망에서 공격 7단계가 진행되고, 관제와 AI 에이전트가 6단계에서 끊어 낸 뒤 재검증까지 한다.
+// 모든 장면을 시각 t의 함수로 그려서, 어느 시점이든 같은 화면이 나온다. 재생은 intro.js가 맡는다.
 (() => {
-  const root = document.documentElement;
-  const host = document.querySelector('[data-stage="cyber"]');
-  if (!host) return;
-  const frameBox = host.closest(".stage-frame");
-
   const LOOP = 23.5, STILL = 19.8;   // 한 바퀴 길이, 움직임을 줄였을 때 보여 줄 장면
   const CUT = 12.9;                  // 사슬이 끊기는 시각
 
@@ -129,149 +124,133 @@
   ];
   const CHAIN = [["RECON", 0.9], ["WEAPON", 3.2], ["DELIVERY", 4.5], ["EXPLOIT", 6.4], ["INSTALL", 8.9], ["C2", 10.0], ["ACTIONS", 99]];
 
-  // ── 화면 만들기 ──
-  const NS = "http://www.w3.org/2000/svg";
-  const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  const line = (a, b) => `M${pt(a)[0]} ${pt(a)[1]}L${pt(b)[0]} ${pt(b)[1]}`;
+  // ── 장면 하나를 host 안에 만들고, 시각 t의 화면을 그리는 render를 돌려준다 ──
+  function create(host) {
+    // ── 화면 만들기 ──
+    const NS = "http://www.w3.org/2000/svg";
+    const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+    const line = (a, b) => `M${pt(a)[0]} ${pt(a)[1]}L${pt(b)[0]} ${pt(b)[1]}`;
 
-  host.innerHTML = '<div class="cy"><svg viewBox="0 0 1280 600"></svg><div class="cy-chain"></div><div class="cy-scope">SCOPE 10.10.20.0/24 · AUTHORIZED LAB TEST</div><div class="cy-windows"></div><div class="cy-stamp" hidden></div></div>';
-  const svg = host.querySelector("svg"), chainBox = host.querySelector(".cy-chain"), winBox = host.querySelector(".cy-windows"), stamp = host.querySelector(".cy-stamp");
+    host.innerHTML = '<div class="cy"><svg viewBox="0 0 1280 600"></svg><div class="cy-chain"></div><div class="cy-scope">SCOPE 10.10.20.0/24 · AUTHORIZED LAB TEST</div><div class="cy-windows"></div><div class="cy-stamp" hidden></div></div>';
+    const svg = host.querySelector("svg"), chainBox = host.querySelector(".cy-chain"), winBox = host.querySelector(".cy-windows"), stamp = host.querySelector(".cy-stamp");
 
-  [["kali", "net"], ["net", "fw"], ["fw", "web"], ["web", "app"], ["app", "db"]].forEach(([a, b]) => svgEl("path", { class: "cy-link", d: line(a, b) }, svg));
-  [["fw", "siem"], ["web", "siem"], ["app", "siem"], ["db", "siem"], ["siem", "ai"]].forEach(([a, b]) => svgEl("path", { class: "cy-log", d: line(a, b) }, svg));
-  const c2 = svgEl("path", { class: "cy-c2", d: "M720 290C640 210 250 210 100 286", opacity: 0 }, svg);
-  const c2Tag = svgEl("text", { class: "cy-tag", x: 330, y: 222, fill: "#ff8f8f", opacity: 0 }, svg); c2Tag.textContent = "C2  :4444";
-  const pulseLayer = svgEl("g", {}, svg);
-  const nodeEl = {};
-  for (const name in NODES) {
-    const [x, y, title, sub, icon] = NODES[name];
-    const g = svgEl("g", { class: "cy-node" + (name === "kali" ? " is-attacker" : ""), transform: `translate(${x} ${y})` }, svg);
-    svgEl("rect", { x: -29, y: -29, width: 58, height: 58, rx: 10 }, g);
-    svgEl("path", { d: icon }, g);
-    svgEl("text", { y: 48 }, g).textContent = title;
-    if (sub) svgEl("text", { class: "sub", y: 62 }, g).textContent = sub;
-    nodeEl[name] = g;
-  }
-  const ring = svgEl("circle", { class: "cy-ring", cx: 720, cy: 318, r: 44, opacity: 0 }, svg);
-  const ringTag = svgEl("text", { class: "cy-tag", x: 720, y: 262, fill: CYAN, opacity: 0 }, svg); ringTag.textContent = "ISOLATED";
-  const webTag = svgEl("text", { class: "cy-tag", x: 560, y: 274, fill: "#ff8f8f", opacity: 0 }, svg); webTag.textContent = "SQLi";
-  const dbTag = svgEl("text", { class: "cy-tag", x: 880, y: 274, fill: "#7fe0a0", opacity: 0 }, svg); dbTag.textContent = "PROTECTED";
-  const cross = (x, y) => { const g = svgEl("g", { class: "cy-x", transform: `translate(${x} ${y})`, opacity: 0 }, svg); svgEl("path", { d: "M-9 -9L9 9M9 -9L-9 9" }, g); return g; };
-  const xC2 = cross(410, 222), xDb = cross(800, 318), xFw = cross(362, 318);
-  const dots = Array.from({ length: 40 }, () => svgEl("circle", { r: 4, opacity: 0 }, pulseLayer));
+    [["kali", "net"], ["net", "fw"], ["fw", "web"], ["web", "app"], ["app", "db"]].forEach(([a, b]) => svgEl("path", { class: "cy-link", d: line(a, b) }, svg));
+    [["fw", "siem"], ["web", "siem"], ["app", "siem"], ["db", "siem"], ["siem", "ai"]].forEach(([a, b]) => svgEl("path", { class: "cy-log", d: line(a, b) }, svg));
+    const c2 = svgEl("path", { class: "cy-c2", d: "M720 290C640 210 250 210 100 286", opacity: 0 }, svg);
+    const c2Tag = svgEl("text", { class: "cy-tag", x: 330, y: 222, fill: "#ff8f8f", opacity: 0 }, svg); c2Tag.textContent = "C2  :4444";
+    const pulseLayer = svgEl("g", {}, svg);
+    const nodeEl = {};
+    for (const name in NODES) {
+      const [x, y, title, sub, icon] = NODES[name];
+      const g = svgEl("g", { class: "cy-node" + (name === "kali" ? " is-attacker" : ""), transform: `translate(${x} ${y})` }, svg);
+      svgEl("rect", { x: -29, y: -29, width: 58, height: 58, rx: 10 }, g);
+      svgEl("path", { d: icon }, g);
+      svgEl("text", { y: 48 }, g).textContent = title;
+      if (sub) svgEl("text", { class: "sub", y: 62 }, g).textContent = sub;
+      nodeEl[name] = g;
+    }
+    const ring = svgEl("circle", { class: "cy-ring", cx: 720, cy: 318, r: 44, opacity: 0 }, svg);
+    const ringTag = svgEl("text", { class: "cy-tag", x: 720, y: 262, fill: CYAN, opacity: 0 }, svg); ringTag.textContent = "ISOLATED";
+    const webTag = svgEl("text", { class: "cy-tag", x: 560, y: 274, fill: "#ff8f8f", opacity: 0 }, svg); webTag.textContent = "SQLi";
+    const dbTag = svgEl("text", { class: "cy-tag", x: 880, y: 274, fill: "#7fe0a0", opacity: 0 }, svg); dbTag.textContent = "PROTECTED";
+    const cross = (x, y) => { const g = svgEl("g", { class: "cy-x", transform: `translate(${x} ${y})`, opacity: 0 }, svg); svgEl("path", { d: "M-9 -9L9 9M9 -9L-9 9" }, g); return g; };
+    const xC2 = cross(410, 222), xDb = cross(800, 318), xFw = cross(362, 318);
+    const dots = Array.from({ length: 40 }, () => svgEl("circle", { r: 4, opacity: 0 }, pulseLayer));
 
-  const chainEl = CHAIN.map(([name]) => { const s = document.createElement("span"); s.textContent = name; chainBox.appendChild(s); return s; });
-  const winEl = WINDOWS.map((w, i) => {
-    const el = document.createElement("div");
-    el.className = "cy-term " + w.cls;
-    el.style.cssText = `left:${w.x}px;top:${w.y}px;width:${w.w}px;z-index:${i + 2};`;
-    el.innerHTML = `<header><i></i><i></i><i></i><b></b></header><pre></pre>`;
-    el.querySelector("b").textContent = w.title;
-    winBox.appendChild(el);
-    return { el, pre: el.querySelector("pre"), last: "", tilt: ((i * 37) % 7 - 3) * 0.35 };
-  });
-
-  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  const along = (path, k) => {                         // 꺾인 경로 위의 k(0~1) 지점
-    const seg = [], n = path.length - 1; let total = 0;
-    for (let i = 0; i < n; i++) { const a = pt(path[i]), b = pt(path[i + 1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push(l); total += l; }
-    let d = k * total;
-    for (let i = 0; i < n; i++) { if (d <= seg[i] || i === n - 1) { const a = pt(path[i]), b = pt(path[i + 1]), f = clamp(d / seg[i]); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; } d -= seg[i]; }
-  };
-
-  function render(t) {
-    // 창
-    WINDOWS.forEach((w, i) => {
-      const v = winEl[i], age = t - w.open, left = w.close - t;
-      if (age < 0 || left < 0) { if (v.el.style.display !== "none") v.el.style.display = "none"; return; }
-      v.el.style.display = "";
-      const pop = clamp(age / 0.16), out = clamp(left / 0.14);
-      const bounce = 1 + 0.07 * Math.sin(pop * Math.PI);                       // 툭 튀어나오듯 열린다
-      const glitch = out < 1 && w.cls === "red" ? (Math.sin(t * 190 + i) * 9) : 0;   // 닫힐 때는 화면이 찢기듯
-      v.el.style.transform = `translate(${glitch}px, ${(1 - pop) * 14}px) rotate(${v.tilt * (1 - pop * 0.6)}deg) scale(${(0.86 + 0.14 * pop) * bounce * (0.9 + 0.1 * out)})`;
-      const newest = WINDOWS.every((o, j) => j === i || t < o.open || t >= o.close || o.open <= w.open);
-      v.el.style.opacity = String(pop * out * (newest || w.cls !== "red" ? 1 : 0.86));
-      let html = w.prompt;
-      for (const [at, kind, text] of w.lines) {
-        const a = age - at;
-        if (a < 0) break;
-        if (kind === "cmd" || kind === "cmd0") {
-          const n = Math.floor(a * 42), part = esc(text.slice(0, n)) + (n < text.length ? "▮" : "");
-          html += `<span class="cmd">${part}</span>\n`;
-        } else html += `<span class="${kind}">${esc(text)}</span>\n`;
-      }
-      if (v.last !== html) { v.last = html; v.pre.innerHTML = html; }
+    const chainEl = CHAIN.map(([name]) => { const s = document.createElement("span"); s.textContent = name; chainBox.appendChild(s); return s; });
+    const winEl = WINDOWS.map((w, i) => {
+      const el = document.createElement("div");
+      el.className = "cy-term " + w.cls;
+      el.style.cssText = `left:${w.x}px;top:${w.y}px;width:${w.w}px;z-index:${i + 2};`;
+      el.innerHTML = `<header><i></i><i></i><i></i><b></b></header><pre></pre>`;
+      el.querySelector("b").textContent = w.title;
+      winBox.appendChild(el);
+      return { el, pre: el.querySelector("pre"), last: "", tilt: ((i * 37) % 7 - 3) * 0.35 };
     });
 
-    // 신호
-    let used = 0;
-    for (const [path, t0, dur, color, count, gap, stop, dies] of PULSES) {
-      for (let n = 0; n < count && used < dots.length; n++) {
-        const k = (t - t0 - n * gap) / dur;
-        if (k < 0 || k > 1) continue;
-        const d = dots[used++], [x, y] = along(path, Math.min(k, 1) * stop);
-        d.setAttribute("cx", x); d.setAttribute("cy", y); d.setAttribute("fill", color);
-        d.setAttribute("opacity", dies ? 1 - k * k : Math.min(1, (1 - k) * 6));
-        d.setAttribute("r", color === RED ? 4.2 : 3.4);
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const along = (path, k) => {                         // 꺾인 경로 위의 k(0~1) 지점
+      const seg = [], n = path.length - 1; let total = 0;
+      for (let i = 0; i < n; i++) { const a = pt(path[i]), b = pt(path[i + 1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push(l); total += l; }
+      let d = k * total;
+      for (let i = 0; i < n; i++) { if (d <= seg[i] || i === n - 1) { const a = pt(path[i]), b = pt(path[i + 1]), f = clamp(d / seg[i]); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; } d -= seg[i]; }
+    };
+
+    function render(t) {
+      // 창
+      WINDOWS.forEach((w, i) => {
+        const v = winEl[i], age = t - w.open, left = w.close - t;
+        if (age < 0 || left < 0) { if (v.el.style.display !== "none") v.el.style.display = "none"; return; }
+        v.el.style.display = "";
+        const pop = clamp(age / 0.16), out = clamp(left / 0.14);
+        const bounce = 1 + 0.07 * Math.sin(pop * Math.PI);                       // 툭 튀어나오듯 열린다
+        const glitch = out < 1 && w.cls === "red" ? (Math.sin(t * 190 + i) * 9) : 0;   // 닫힐 때는 화면이 찢기듯
+        v.el.style.transform = `translate(${glitch}px, ${(1 - pop) * 14}px) rotate(${v.tilt * (1 - pop * 0.6)}deg) scale(${(0.86 + 0.14 * pop) * bounce * (0.9 + 0.1 * out)})`;
+        const newest = WINDOWS.every((o, j) => j === i || t < o.open || t >= o.close || o.open <= w.open);
+        v.el.style.opacity = String(pop * out * (newest || w.cls !== "red" ? 1 : 0.86));
+        let html = w.prompt;
+        for (const [at, kind, text] of w.lines) {
+          const a = age - at;
+          if (a < 0) break;
+          if (kind === "cmd" || kind === "cmd0") {
+            const n = Math.floor(a * 42), part = esc(text.slice(0, n)) + (n < text.length ? "▮" : "");
+            html += `<span class="cmd">${part}</span>\n`;
+          } else html += `<span class="${kind}">${esc(text)}</span>\n`;
+        }
+        if (v.last !== html) { v.last = html; v.pre.innerHTML = html; }
+      });
+
+      // 신호
+      let used = 0;
+      for (const [path, t0, dur, color, count, gap, stop, dies] of PULSES) {
+        for (let n = 0; n < count && used < dots.length; n++) {
+          const k = (t - t0 - n * gap) / dur;
+          if (k < 0 || k > 1) continue;
+          const d = dots[used++], [x, y] = along(path, Math.min(k, 1) * stop);
+          d.setAttribute("cx", x); d.setAttribute("cy", y); d.setAttribute("fill", color);
+          d.setAttribute("opacity", dies ? 1 - k * k : Math.min(1, (1 - k) * 6));
+          d.setAttribute("r", color === RED ? 4.2 : 3.4);
+        }
+      }
+      for (let i = used; i < dots.length; i++) if (dots[i].getAttribute("opacity") !== "0") dots[i].setAttribute("opacity", 0);
+
+      // 노드 상태
+      const cut = t >= CUT;
+      const state = { kali: "", net: "", fw: cut ? "is-blue" : (t > 1.3 && t < 2.2 ? "is-blue" : ""), web: t >= 6.3 ? "is-red" : "", app: cut ? "is-blue" : t >= 8.9 ? "is-red" : "", db: t >= 14.6 ? "is-blue" : "", siem: t >= 2.3 ? "is-blue" : "", ai: t >= 6.9 ? "is-blue" : "" };
+      for (const name in state) { const cls = "cy-node " + (name === "kali" ? "is-attacker " : "") + state[name]; if (nodeEl[name].getAttribute("class") !== cls) nodeEl[name].setAttribute("class", cls); }
+      c2.setAttribute("opacity", t >= 9.9 && !cut ? 0.9 : cut ? Math.max(0, 0.9 - (t - CUT) * 2.2) * (Math.sin(t * 60) > 0 ? 1 : 0.4) : 0);
+      c2.setAttribute("stroke-dashoffset", (-t * 36).toFixed(1));
+      c2Tag.setAttribute("opacity", t >= 9.9 && t < CUT + 0.3 ? 1 : 0);
+      ring.setAttribute("opacity", cut ? 1 : 0); ring.setAttribute("stroke-dashoffset", (t * 14).toFixed(1));
+      ringTag.setAttribute("opacity", cut ? 1 : 0);
+      webTag.setAttribute("opacity", t >= 6.3 ? 1 : 0);
+      dbTag.setAttribute("opacity", t >= 14.6 ? 1 : 0);
+      const mark = (el, at) => { const a = clamp((t - at) / 0.18); el.setAttribute("opacity", a); el.setAttribute("transform", el.getAttribute("transform").replace(/ scale\([^)]*\)|$/, ` scale(${(1.9 - 0.9 * a).toFixed(2)})`)); };
+      mark(xC2, CUT); mark(xDb, 14.65); mark(xFw, 19.75);
+
+      // 킬체인 진행 표시
+      CHAIN.forEach(([name, at], i) => {
+        let cls = t >= at ? "on" : "", label = name;
+        if (i === 5 && cut) { cls = "cut"; label = "C2 ✕ CUT"; }
+        if (i === 6 && t >= 14.65) { cls = "void"; label = "ACTIONS"; }
+        if (chainEl[i].className !== cls) chainEl[i].className = cls;
+        if (chainEl[i].textContent !== label) chainEl[i].textContent = label;
+      });
+
+      // 도장
+      const s1 = t >= 15.05 && t < 16.3, s2 = t >= 19.9 && t < 22.3;
+      stamp.hidden = !(s1 || s2);
+      if (s1 || s2) {
+        const a = clamp((t - (s1 ? 15.05 : 19.9)) / 0.14);
+        stamp.textContent = s1 ? "CHAIN BROKEN · 6/7" : "RETEST · BLOCKED";
+        stamp.style.transform = `translate(-50%, -50%) rotate(-4deg) scale(${(1.7 - 0.7 * a).toFixed(3)})`;
+        stamp.style.opacity = String(a);
+        stamp.style.top = s1 ? "300px" : "424px";
       }
     }
-    for (let i = used; i < dots.length; i++) if (dots[i].getAttribute("opacity") !== "0") dots[i].setAttribute("opacity", 0);
-
-    // 노드 상태
-    const cut = t >= CUT;
-    const state = { kali: "", net: "", fw: cut ? "is-blue" : (t > 1.3 && t < 2.2 ? "is-blue" : ""), web: t >= 6.3 ? "is-red" : "", app: cut ? "is-blue" : t >= 8.9 ? "is-red" : "", db: t >= 14.6 ? "is-blue" : "", siem: t >= 2.3 ? "is-blue" : "", ai: t >= 6.9 ? "is-blue" : "" };
-    for (const name in state) { const cls = "cy-node " + (name === "kali" ? "is-attacker " : "") + state[name]; if (nodeEl[name].getAttribute("class") !== cls) nodeEl[name].setAttribute("class", cls); }
-    c2.setAttribute("opacity", t >= 9.9 && !cut ? 0.9 : cut ? Math.max(0, 0.9 - (t - CUT) * 2.2) * (Math.sin(t * 60) > 0 ? 1 : 0.4) : 0);
-    c2.setAttribute("stroke-dashoffset", (-t * 36).toFixed(1));
-    c2Tag.setAttribute("opacity", t >= 9.9 && t < CUT + 0.3 ? 1 : 0);
-    ring.setAttribute("opacity", cut ? 1 : 0); ring.setAttribute("stroke-dashoffset", (t * 14).toFixed(1));
-    ringTag.setAttribute("opacity", cut ? 1 : 0);
-    webTag.setAttribute("opacity", t >= 6.3 ? 1 : 0);
-    dbTag.setAttribute("opacity", t >= 14.6 ? 1 : 0);
-    const mark = (el, at) => { const a = clamp((t - at) / 0.18); el.setAttribute("opacity", a); el.setAttribute("transform", el.getAttribute("transform").replace(/ scale\([^)]*\)|$/, ` scale(${(1.9 - 0.9 * a).toFixed(2)})`)); };
-    mark(xC2, CUT); mark(xDb, 14.65); mark(xFw, 19.75);
-
-    // 킬체인 진행 표시
-    CHAIN.forEach(([name, at], i) => {
-      let cls = t >= at ? "on" : "", label = name;
-      if (i === 5 && cut) { cls = "cut"; label = "C2 ✕ CUT"; }
-      if (i === 6 && t >= 14.65) { cls = "void"; label = "ACTIONS"; }
-      if (chainEl[i].className !== cls) chainEl[i].className = cls;
-      if (chainEl[i].textContent !== label) chainEl[i].textContent = label;
-    });
-
-    // 도장
-    const s1 = t >= 15.05 && t < 16.3, s2 = t >= 19.9 && t < 22.3;
-    stamp.hidden = !(s1 || s2);
-    if (s1 || s2) {
-      const a = clamp((t - (s1 ? 15.05 : 19.9)) / 0.14);
-      stamp.textContent = s1 ? "CHAIN BROKEN · 6/7" : "RETEST · BLOCKED";
-      stamp.style.transform = `translate(-50%, -50%) rotate(-4deg) scale(${(1.7 - 0.7 * a).toFixed(3)})`;
-      stamp.style.opacity = String(a);
-      stamp.style.top = s1 ? "300px" : "424px";
-    }
-    host.firstElementChild.style.opacity = String(clamp((LOOP - t) / 0.5) * clamp(t / 0.4 + 0.25));
+    return { render, loop: LOOP, still: STILL, whenReady: done => done() };
   }
 
-  // ── 재생 제어: 어두운 테마이고, 움직임이 켜져 있고, 화면에 보일 때만 돈다 ──
-  let frame = 0, visible = false, origin = 0;
-  const active = () => root.dataset.theme !== "light" && root.dataset.motion === "on" && visible && !document.hidden;
-  function loop(now) {
-    render(((now - origin) / 1000) % LOOP);
-    frame = requestAnimationFrame(loop);
-  }
-  function sync() {
-    frameBox.style.setProperty("--stage-scale", String(frameBox.clientWidth / 1280));
-    cancelAnimationFrame(frame); frame = 0;
-    if (root.dataset.theme === "light") return;
-    if (active()) { origin = performance.now(); frame = requestAnimationFrame(loop); }
-    else if (root.dataset.motion !== "on") { render(STILL); host.firstElementChild.style.opacity = "1"; }
-  }
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.15 }).observe(frameBox);
-  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-motion", "data-theme"] });
-  new ResizeObserver(() => frameBox.style.setProperty("--stage-scale", String(frameBox.clientWidth / 1280))).observe(frameBox);
-  document.addEventListener("visibilitychange", sync);
-  render(STILL);
-  sync();
+  (window.AegisScenes = window.AegisScenes || {}).cyber = create;
 })();

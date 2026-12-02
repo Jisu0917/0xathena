@@ -9,7 +9,7 @@
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css?v=theme-2">
+  <link rel="stylesheet" href="style.css?v=intro-3">
 </head>
 <body>
   <div class="page">
@@ -170,40 +170,9 @@
             <p><a href="https://app.notion.com/p/blingbunny/428f7adbf4c1804e85a8c9bc26fb3977">학습 기록 보기</a></p>
           </li>
         </ul>
-        <p class="stage-cue"><a href="#stage"><span class="when-dark">킬체인 시뮬레이션 보기</span><span class="when-light">아레나의 창과 방패 보기</span></a></p>
       </section>
 
     </main>
-
-    <!-- ④ 무대: 어두운 테마는 현대의 킬체인, 밝은 테마는 고대 아레나 -->
-    <section class="stage" id="stage" aria-labelledby="stageTitle">
-      <div class="stage-head">
-        <h2 id="stageTitle" class="stage-title">
-          <span class="when-dark">KILL CHAIN <em>공격을 따라가 사슬을 끊는다</em></span>
-          <span class="when-light">ARENA <em>창이 날고, 방패가 받아낸다</em></span>
-        </h2>
-        <p class="stage-desc when-dark">허가된 실습망에서 공격 7단계를 직접 밟고, 관제와 AI 에이전트가 어느 단계에서 끊어 내는지 확인한 뒤 같은 공격으로 다시 검증합니다. 화이트 해커가 하는 일을 한 장면으로 줄였습니다.</p>
-        <p class="stage-desc when-light">삼천 년 전 아레나에서도 싸움의 모양은 같았습니다. 창은 틈을 찾고 방패는 그 틈을 막습니다. 아테나는 둘을 함께 읽는 전략의 여신입니다.</p>
-      </div>
-      <div class="stage-frame">
-        <div class="stage-view stage-cyber" aria-hidden="true"><div class="stage-canvas" data-stage="cyber"></div></div>
-        <div class="stage-view stage-arena" aria-hidden="true"><div class="stage-canvas" data-stage="arena"></div></div>
-      </div>
-      <ol class="stage-legend when-dark">
-        <li><b>1 정찰</b>포트 스캔</li>
-        <li><b>2 무기화</b>공격 도구 준비</li>
-        <li><b>3 전달</b>웹 요청으로 주입</li>
-        <li><b>4 악용</b>SQL 인젝션</li>
-        <li><b>5 설치</b>내부 서버에 거점</li>
-        <li class="is-cut"><b>6 명령·제어</b>여기서 차단</li>
-        <li class="is-void"><b>7 목표 실행</b>DB 유출 무산</li>
-      </ol>
-      <ul class="stage-legend when-light">
-        <li><b>창 · 도리</b>공격, 모의 침투</li>
-        <li><b>방패 · 아스피스</b>방어, 보안 관제</li>
-        <li><b>아테나</b>둘을 함께 읽는 전략</li>
-      </ul>
-    </section>
 
     <footer class="footer">
       <p><strong>이 페이지는</strong> 모의 해킹·보안 관제 기업 채용 담당자에게, 제가 취약점을 직접 만들고 뚫어 보며 배우는 사람임을 보여 드리기 위해 만들었습니다.</p>
@@ -212,17 +181,19 @@
 
   </div>
   <div class="intro-layer" hidden aria-hidden="true">
-    <canvas class="aegis-intro"></canvas>
-    <p class="intro-tag">ΑΘΗΝΑ // AEGIS PROTOCOL</p>
-    <pre class="intro-hud"></pre>
+    <div class="intro-frame">
+      <div class="intro-host" data-intro="cyber"></div>
+      <div class="intro-host" data-intro="arena" hidden></div>
+    </div>
+    <div class="intro-veil"></div>
     <p class="intro-title" data-text="지혜로 읽고, 정의를 위해 싸웁니다.">지혜로 읽고, 정의를 위해 싸웁니다.</p>
   </div>
   <button type="button" class="intro-skip" hidden>건너뛰기 <kbd>Esc</kbd></button>
   <script src="script.js?v=aegis-3"></script>
   <script src="portrait-blink.js?v=1"></script>
-  <script src="aegis-intro.js?v=2"></script>
   <script src="theme.js?v=1"></script>
-  <script src="stage-cyber.js?v=1"></script>
-  <script src="stage-arena.js?v=1"></script>
+  <script src="stage-cyber.js?v=2"></script>
+  <script src="stage-arena.js?v=2"></script>
+  <script src="intro.js?v=1"></script>
 </body>
 </html>
