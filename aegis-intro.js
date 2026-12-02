@@ -13,6 +13,9 @@
   if (!layer || !canvas || !replay || !skip) return;
 
   // ── 조절값 ───────────────────────────────────────────────
+  // 페이지가 열리자마자 인트로가 화면을 덮으면 첫 화면의 소개·활동·근거가 가려진다.
+  // 그래서 기본은 '버튼을 눌렀을 때만' 재생하고, 주소 끝에 ?intro 를 붙인 경우에만 자동으로 재생한다.
+  const AUTOPLAY = new URLSearchParams(location.search).has("intro");
   const BODY_OPACITY = 0.40;   // 부엉이 어두운 깃털의 불투명도(낮을수록 더 비친다). 회로선과 눈은 항상 또렷하다.
   const PARTICLES = 22000;     // 부엉이를 이루는 데이터 입자 수
   const TC = 1.25;             // 창과 방패가 부딪치는 시각(초)
@@ -424,6 +427,8 @@
       try { setup(); } catch (error) { failed = true; replay.hidden = true; console.warn("인트로를 건너뜁니다:", error.message); return; }
     }
     introduced = true; running = true;
+    replay.textContent = "인트로 다시 보기";
+    replay.classList.remove("is-fresh");
     window.scrollTo(0, 0);
 
     const w = window.innerWidth, h = window.innerHeight;
@@ -703,7 +708,7 @@
       images.shield.src = "assets/aegis-shield.webp";
       images.spear.src = "assets/aegis-spear.webp";
     }
-    if (ready && !introduced && window.scrollY < 40) play();
+    if (AUTOPLAY && ready && !introduced && window.scrollY < 40) play();
   }
 
   replay.addEventListener("click", play);

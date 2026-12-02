@@ -9,7 +9,7 @@
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css?v=theme-1">
+  <link rel="stylesheet" href="style.css?v=theme-2">
 </head>
 <body>
   <div class="page">
@@ -21,7 +21,7 @@
         <span class="theme-side theme-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.2 8.2 0 0 1 9.4 3.8a8.2 8.2 0 1 0 10.8 10.8z"/></svg></span>
         <span class="theme-side theme-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.2v2.9M12 18.9v2.9M2.2 12h2.9M18.9 12h2.9M5.1 5.1l2 2M16.9 16.9l2 2M5.1 18.9l2-2M16.9 7.1l2-2"/></svg></span>
       </button>
-      <button type="button" class="motion-toggle intro-replay" hidden>인트로 다시 보기</button>
+      <button type="button" class="motion-toggle intro-replay is-fresh" hidden>인트로 보기</button>
       <button type="button" class="motion-toggle" id="motionToggle" aria-pressed="false">움직임 줄이기</button></div>
     </header>
 
@@ -220,7 +220,7 @@
   <button type="button" class="intro-skip" hidden>건너뛰기 <kbd>Esc</kbd></button>
   <script src="script.js?v=aegis-3"></script>
   <script src="portrait-blink.js?v=1"></script>
-  <script src="aegis-intro.js?v=1"></script>
+  <script src="aegis-intro.js?v=2"></script>
   <script src="theme.js?v=1"></script>
   <script src="stage-cyber.js?v=1"></script>
   <script src="stage-arena.js?v=1"></script>

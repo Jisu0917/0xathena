@@ -521,3 +521,9 @@ html[data-motion="on"] .ar-rays { animation: aegis-orbit 90s linear infinite; }
 .ar-caption small { display: block; margin-top: 12px; font: 600 15px/1 inherit; font-family: inherit; letter-spacing: 0.28em; text-indent: 0.28em; color: #5a4a2a; }
 .topbar { position: relative; }
 .stage-legend { list-style: none; padding: 0; }
+
+/* 인트로는 버튼을 눌러야 재생된다. 아직 보지 않았을 때는 버튼이 눈에 띄게 한다. */
+.intro-replay { border-color: var(--bronze); color: var(--bronze); font-weight: 600; }
+.intro-replay::before { content: "▶"; margin-right: 0.45em; font-size: 0.8em; }
+html[data-motion="on"] .intro-replay.is-fresh { animation: intro-invite 2.4s ease-in-out infinite; }
+@keyframes intro-invite { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bronze) 28%, transparent); } }
