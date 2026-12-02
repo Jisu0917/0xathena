@@ -17,25 +17,25 @@
   });
 })();
 
-// 움직임 줄이기 버튼: 펼침 애니메이션을 끈다. 선택은 이 브라우저에만 기억한다.
+// 저장한 선택이 없으면 기기의 동작 설정을 따른다.
 (function () {
   var button = document.getElementById("motionToggle");
-  var KEY = "motion-off";
+  var system = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var preference = null;
+  try { preference = localStorage.getItem("motion-off"); } catch (e) {}
 
-  function apply(off) {
-    if (off) document.documentElement.setAttribute("data-motion", "off");
-    else document.documentElement.removeAttribute("data-motion");
-    button.setAttribute("aria-pressed", off ? "true" : "false");
-    button.textContent = off ? "움직임 꺼짐" : "움직임 줄이기";
+  function render() {
+    var reduced = preference === null ? system.matches : preference === "1";
+    document.documentElement.setAttribute("data-motion", reduced ? "off" : "on");
+    button.setAttribute("aria-pressed", String(reduced));
+    button.textContent = reduced ? "움직임 켜기" : "움직임 줄이기";
   }
 
-  var saved = false;
-  try { saved = localStorage.getItem(KEY) === "1"; } catch (e) {}
-  apply(saved);
-
   button.addEventListener("click", function () {
-    var off = button.getAttribute("aria-pressed") !== "true";
-    apply(off);
-    try { localStorage.setItem(KEY, off ? "1" : "0"); } catch (e) {}
+    preference = button.getAttribute("aria-pressed") === "true" ? "0" : "1";
+    try { localStorage.setItem("motion-off", preference); } catch (e) {}
+    render();
   });
+  system.addEventListener("change", render);
+  render();
 })();
