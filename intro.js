@@ -7,7 +7,7 @@
   const frameBox = document.querySelector(".intro-frame");
   const veil = document.querySelector(".intro-veil");
   const titleCard = document.querySelector(".intro-title");
-  const skip = document.querySelector(".intro-skip:not(.intro-sound)");
+  const skip = document.querySelector(".intro-skip");
   const replay = document.querySelector(".intro-replay");
   if (!layer || !frameBox || !replay || !skip || !window.AegisScenes) return;
 
@@ -29,61 +29,7 @@
   const scenes = {};                   // 테마별로 한 번만 만든다
   let frame = 0, running = false, introduced = false;
 
-  const soundButton = document.querySelector(".intro-sound");
-  let generation = 0, fadeTimer = 0, started = 0;
-  let ctx, bus, soundWanted = false, activeScene;
-  function stopAudio() {
-    if (bus) { bus.disconnect(); bus = null; }
-    soundWanted = false;
-  }
-  function cue(offset, freq, end, duration, volume, type = "sine") {
-    const t = ctx.currentTime + offset;
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(end, t + duration);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(volume, t + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(gain); gain.connect(bus);
-    osc.start(t); osc.stop(t + duration + 0.02);
-  }
-  function scheduleSound() {
-    if (!soundWanted || !ctx || ctx.state !== "running" || !started) return;
-    if (bus) bus.disconnect();
-    bus = ctx.createGain(); bus.gain.value = 0.7; bus.connect(ctx.destination);
-    const elapsed = (performance.now() - started) / 1000;
-    const events = activeScene === "arena"
-      ? [[0,150,55,.8,.45],[1.1,480,180,.45,.18,"triangle"],[2.4,900,260,.3,.22,"triangle"],[3.8,130,48,.7,.5],[5.5,1100,330,.6,.25,"triangle"],[6.1,180,48,1,.45],[7.1,392,392,1.5,.16],[7.3,587,587,1.4,.13]]
-      : [[0,220,65,.8,.3,"triangle"],[.7,880,440,.2,.18,"square"],[1.5,660,330,.2,.18,"square"],[2.5,110,55,.7,.4],[3.4,1200,600,.25,.16,"triangle"],[4.6,880,220,.4,.2,"triangle"],[5.9,160,42,.9,.5],[6.8,523,523,1.2,.15],[7,784,784,1.2,.12]];
-    for (const [at,...args] of events) if (at >= elapsed - .15) cue(Math.max(0,at-elapsed),...args);
-    soundButton.textContent = "효과음 끄기";
-  }
-  function startAudio() {
-    const token = generation;
-    soundWanted = true;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) throw Error("Web Audio unavailable");
-      if (!ctx) ctx = new AC();
-      ctx.resume().then(() => {
-        if (token === generation && soundWanted) scheduleSound();
-      }).catch(() => {
-        if (token === generation) { stopAudio(); soundButton.textContent = "효과음 다시 시도"; }
-      });
-    } catch (_) { stopAudio(); soundButton.textContent = "효과음 다시 시도"; }
-  }
-  soundButton.addEventListener("click", () => {
-    if (soundWanted) { stopAudio(); soundButton.textContent = "효과음 켜기"; }
-    else startAudio();
-  });
-
   function finish(instant) {
-    generation++;
-    clearTimeout(fadeTimer);
-    stopAudio();
-    soundButton.hidden = true;
-    started = 0;
     cancelAnimationFrame(frame);
     frame = 0;
     if (!running && layer.hidden) return;
@@ -91,20 +37,14 @@
     root.classList.remove("intro-running");
     skip.hidden = true;
     const done = () => { layer.hidden = true; layer.classList.remove("is-leaving"); layer.style.opacity = ""; titleCard.style.opacity = "0"; veil.style.opacity = "0"; };
-    if (instant) done(); else { layer.classList.add("is-leaving"); fadeTimer = setTimeout(done, 260); }
+    if (instant) done(); else { layer.classList.add("is-leaving"); setTimeout(done, 260); }
   }
 
-  function play(withSound = false) {
+  function play() {
     if (!enabled()) return;
     finish(true);
     const theme = root.dataset.theme === "light" ? "light" : "dark", plan = PLANS[theme];
     const host = frameBox.querySelector(`[data-intro="${plan.scene}"]`);
-    const token = generation;
-    activeScene = plan.scene;
-    soundButton.textContent = "효과음 켜기";
-    soundButton.hidden = false;
-    // Start inside the trusted click, before scene initialization.
-    if (withSound) startAudio();
     if (!scenes[plan.scene]) scenes[plan.scene] = window.AegisScenes[plan.scene](host);
     const scene = scenes[plan.scene];
     frameBox.querySelectorAll("[data-intro]").forEach(el => { el.hidden = el !== host; });
@@ -134,15 +74,12 @@
     const text = Array.from(titleCard.dataset.text), glyphs = "ΑΒΓΔΘΛΞΠΣΦΨΩ0123456789ABCDEF#%&";
 
     scene.whenReady(() => {
-      if (!running || token !== generation) return;
+      if (!running) return;
       const start = performance.now();
-      started = start;
-      scheduleSound();
       const draw = now => {
         const t = (now - start) / 1000;
         if (t >= total || !enabled()) { finish(t >= total); return; }
-        const position = sceneTime(t);
-        scene.render(position);
+        scene.render(sceneTime(t));
         layer.style.opacity = String(smooth(t / 0.35) * (1 - smooth((t - (total - OUT)) / OUT)));
         // 장면이 끝나면 가려 두고, 문구가 암호 풀리듯 왼쪽부터 제 글자가 된다
         const tt = t - playEnd;
@@ -164,7 +101,7 @@
     if (AUTOPLAY && !introduced && window.scrollY < 40) play();
   }
 
-  replay.addEventListener("click", () => play(true));
+  replay.addEventListener("click", play);
   skip.addEventListener("click", () => finish(false));
   document.addEventListener("keydown", event => { if (event.key === "Escape" && running) finish(false); });
   window.addEventListener("wheel", () => { if (running) finish(false); }, { passive: true });
