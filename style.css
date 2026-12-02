@@ -297,13 +297,15 @@ article.panel p + p { margin-top: .85em; }
 .portrait-card {
   position: relative; aspect-ratio: 1 / 0.96; isolation: isolate;
   border: 1px solid #8c744d; border-radius: var(--radius);
-  background:
-    linear-gradient(180deg, transparent 45%, #040e19e6 100%),
-    url("assets/athena-network.webp") 60% 32% / auto 150% no-repeat, #041020;
+  background: url("assets/athena-network.webp") 61.8% 12.2% / auto 108.4% no-repeat, #041020;   /* portrait-owl.js의 WINDOW와 같은 구도 */
 }
-.portrait-card::after { content: ""; position: absolute; inset: 5px; border: 1px solid #bb9b5940; border-radius: 5px; pointer-events: none; }
-.athena-avatar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: block; height: 96%; width: auto; }
-.seal-stage { position: absolute; left: -0.75rem; bottom: -1.25rem; z-index: 2; width: 5.7rem; aspect-ratio: 1; display: grid; place-items: center; }
+.owl-wings { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: inherit; }
+.owl-wings[hidden], [data-theme="light"] .owl-wings { display: none; }
+.portrait-card::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, transparent 42%, #040e19e6 100%); }
+[data-theme="light"] .portrait-card::before { display: none; }
+.portrait-card::after { content: ""; position: absolute; z-index: 3; inset: 5px; border: 1px solid #bb9b5940; border-radius: 5px; pointer-events: none; }
+.athena-avatar { position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); display: block; height: 96%; width: auto; }
+.seal-stage { position: absolute; left: -0.75rem; bottom: -1.25rem; z-index: 4; width: 5.7rem; aspect-ratio: 1; display: grid; place-items: center; }
 .seal-stage::before, .seal-stage::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
 .seal-stage::before { inset: 0; border: 1px solid #93805a; background: conic-gradient(from 30deg, transparent 55%, #d6a75d22 82%, #ffdf94aa 99%, transparent); }
 .seal-stage::after { inset: 5%; border: 2px dashed #cfac7177; border-left: 3px solid #ffe3a5; border-right: 3px solid #8edac6; }

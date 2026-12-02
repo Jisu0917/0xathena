@@ -9,7 +9,7 @@
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css?v=backdrop-4">
+  <link rel="stylesheet" href="style.css?v=owl-5">
 </head>
 <body>
   <canvas class="backdrop" aria-hidden="true"></canvas>
@@ -31,6 +31,7 @@
       <!-- ① 소개 -->
       <section class="profile" aria-labelledby="profileName">
         <div class="portrait-card">
+          <canvas class="owl-wings" hidden aria-hidden="true"></canvas>
           <img class="athena-avatar" src="assets/athena-winged.webp" data-motion-src="assets/portrait-blink.webp" width="640" height="640" fetchpriority="high" alt="올리브 머리띠와 흰 날개를 더한 박지수의 프로필 초상">
           <div class="seal-stage"><div class="seal-frame"><img class="athena-seal" src="assets/athena-seal.webp" width="384" height="384" alt="아테나의 청동 투구와 창, 올리브 가지를 새긴 방패"></div></div>
         </div>
@@ -193,6 +194,7 @@
   <script src="script.js?v=aegis-3"></script>
   <script src="portrait-blink.js?v=1"></script>
   <script src="backdrop.js?v=1"></script>
+  <script src="portrait-owl.js?v=1"></script>
   <script src="theme.js?v=1"></script>
   <script src="stage-cyber.js?v=2"></script>
   <script src="stage-arena.js?v=2"></script>
