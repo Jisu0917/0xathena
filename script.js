@@ -38,15 +38,3 @@
   system.addEventListener("change", render);
   render();
 })();
-
-(() => {
-  const roles = document.querySelector(".case-switch");
-  function showResult() {
-    const developer = roles.querySelector("input:checked").value === "developer";
-    document.querySelector(".case-member").hidden = developer;
-    document.querySelector(".case-developer").hidden = !developer;
-  }
-  roles.addEventListener("change", showResult);
-  window.addEventListener("pageshow", showResult);
-  showResult();
-})();
