@@ -519,3 +519,23 @@ html[data-motion="on"] .intro-replay.is-fresh { animation: intro-invite 2.4s eas
 .switch[aria-checked="true"] .switch-thumb { transform: translateX(0.9rem); background: var(--bg); }
 html[data-motion="off"] .switch-track, html[data-motion="off"] .switch-thumb { transition: none; }
 @media (max-width: 440px) { .switch { padding-left: 0.6rem; gap: 0.35rem; } }
+
+/* 계정별 실습 기록 */
+.case-note { min-width:0; padding:1.1rem 1.35rem; border:1px solid var(--line); border-inline-start:3px solid var(--bronze); background:var(--bg); border-radius:var(--radius); }
+.case-kicker { color:var(--bronze); font-weight:700; display:flex; justify-content:space-between; gap:.75rem; }
+.case-kicker span { font:600 .82rem/1.6 ui-monospace,monospace; letter-spacing:.09em; }
+.case-note h3 { font-size:clamp(1.25rem,1.6vw,1.75rem); margin:.45rem 0 .25rem; }
+.case-note h3 + p,.case-readout span { color:var(--sub); }
+.case-switch { border:0; padding:0; margin:.8rem 0; display:flex; flex-wrap:wrap; gap:.5rem; }
+.case-switch legend { font-size:.85rem; color:var(--sub); margin-bottom:.3rem; }
+.case-switch label { cursor:pointer; border:1px solid var(--line); border-radius:5px; padding:.32rem .65rem; }
+.case-switch label:has(:checked) { border-color:var(--link); color:var(--link); font-weight:700; }
+.case-switch input { accent-color:var(--link); margin:0 .25em 0 0; }
+.case-switch label:focus-within { outline:2px solid var(--link); outline-offset:2px; }
+.case-readout { background:var(--soft); padding:.7rem 1rem; border-radius:5px; }
+.case-readout p:not([hidden]) { display:flex; gap:1rem; align-items:center; }
+.case-readout strong { flex:none; min-width:3ch; font:700 1.8rem/1.2 ui-monospace,monospace; color:var(--bronze); }
+.case-developer strong { color:var(--link); }
+.case-decision { margin-top:.75rem; }
+.case-decision summary { cursor:pointer; font-weight:650; }
+.case-decision p { margin-top:.6rem; }
