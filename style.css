@@ -91,7 +91,7 @@ ul { list-style: none; }
 .photo {
   display: block;
   margin-inline: auto;
-  width: 11.5rem;
+  width: 100%;
   height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
@@ -255,5 +255,4 @@ html[data-motion="off"] .chev { transition: none; }
 /* ── 좁은 화면: 세로로 쌓기 ───────────────── */
 @media (max-width: 1100px) {
   .grid { grid-template-columns: 1fr; }
-  .photo { width: 7.5rem; }
 }
