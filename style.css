@@ -311,3 +311,37 @@ article.panel p + p { margin-top: .85em; }
   .hero-banner { grid-template-columns: minmax(0,1fr) clamp(68px, 20vw, 110px); }
   .hero-banner .headline { font-size: clamp(1.65rem, 5.25vw, 2.65rem); }
 }
+
+.seal-frame { grid-area: seal; position: relative; }
+.seal-frame img { display: block; }
+.lab-result { position: relative; overflow: hidden; }
+
+/* 두 장식은 움직임이 허용될 때만 그린다. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .seal-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask: url("assets/athena-seal.webp") center / contain no-repeat;
+    background: linear-gradient(115deg, transparent 42%, #ffe6ac66 50%, transparent 58%) 100% 0 / 300% 100%;
+    animation: bronze-glint 10s ease-in-out infinite;
+  }
+  html:not([data-motion="off"]) .lab-result::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent 93%, #86e8c716 99%, #86e8c74d);
+    animation: evidence-scan 10s ease-in-out infinite;
+  }
+}
+@keyframes bronze-glint {
+  0%, 8% { background-position: 100% 0; }
+  26%, 100% { background-position: 0 0; }
+}
+@keyframes evidence-scan {
+  0%, 32% { transform: translateY(-100%); opacity: 0; }
+  35% { opacity: 1; }
+  58%, 100% { transform: translateY(4%); opacity: 0; }
+}
