@@ -8,14 +8,15 @@
   <meta name="description" content="취약점을 직접 만들고, 직접 뚫어 보며 배우는 0xATHENA(0xΛTHΞNΛ)의 자기소개 페이지">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css?v=owl-flight-1">
+  <link rel="stylesheet" href="style.css?v=owl-pass-1">
 </head>
 <body>
   <div class="page">
 
     <header class="topbar">
       <span class="wordmark" aria-label="0xATHENA">0xΛTHΞNΛ <span class="mast-label">/ SECURITY LAB</span></span>
-      <button type="button" class="motion-toggle" id="motionToggle" aria-pressed="false">움직임 줄이기</button>
+      <div class="motion-actions"><button type="button" class="motion-toggle owl-replay" hidden>비행 다시 보기</button>
+      <button type="button" class="motion-toggle" id="motionToggle" aria-pressed="false">움직임 줄이기</button></div>
     </header>
 
     <section class="aegis" aria-labelledby="aegis-title">
@@ -180,5 +181,7 @@
   </div>
   <script src="script.js?v=aegis-2"></script>
   <script src="owl-flight.js?v=blink-1"></script>
+  <canvas class="owl-flyover" hidden aria-hidden="true"></canvas>
+  <script src="owl-flyover.js"></script>
 </body>
 </html>
