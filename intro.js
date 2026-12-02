@@ -30,29 +30,37 @@
   let frame = 0, running = false, introduced = false;
 
   const soundButton = document.querySelector(".intro-sound");
-  let audio = null, generation = 0, fadeTimer = 0, started = 0;
+  let audio = null, generation = 0, fadeTimer = 0, started = 0, soundWanted = false;
+  const players = {};
+  for (const name of ["arena", "cyber"]) {
+    const p = new Audio(new URL("assets/intro-" + name + ".mp3", document.baseURI).href);
+    p.preload = "auto"; p.volume = 0.85; players[name] = p;
+  }
 
   function startAudio() {
     const player = audio;
     if (!player) return;
     const elapsed = started ? (performance.now() - started) / 1000 : 0;
-    player.currentTime = Math.min(elapsed, 7.9);
+    soundWanted = true;
+    if (player.readyState > 0) player.currentTime = Math.min(elapsed, Math.max(0, (player.duration || 8) - 0.1));
+    player.muted = false;
     player.play().then(() => {
       if (player === audio) soundButton.textContent = "효과음 끄기";
     }).catch(() => {
-      if (player === audio) soundButton.textContent = "효과음 켜기";
+      if (player === audio) { soundButton.textContent = "효과음 다시 시도"; soundWanted = false; }
     });
   }
   soundButton.addEventListener("click", () => {
     if (!audio) return;
     if (audio.paused) startAudio();
-    else { audio.pause(); soundButton.textContent = "효과음 켜기"; }
+    else { soundWanted = false; audio.pause(); soundButton.textContent = "효과음 켜기"; }
   });
 
   function finish(instant) {
     generation++;
     clearTimeout(fadeTimer);
     if (audio) { audio.pause(); audio = null; }
+    soundWanted = false;
     soundButton.hidden = true;
     started = 0;
     cancelAnimationFrame(frame);
@@ -70,13 +78,14 @@
     finish(true);
     const theme = root.dataset.theme === "light" ? "light" : "dark", plan = PLANS[theme];
     const host = frameBox.querySelector(`[data-intro="${plan.scene}"]`);
-    if (!scenes[plan.scene]) scenes[plan.scene] = window.AegisScenes[plan.scene](host);
-    const scene = scenes[plan.scene];
     const token = generation;
-    audio = new Audio("assets/intro-" + plan.scene + ".mp3");
+    audio = players[plan.scene];
     soundButton.textContent = "효과음 켜기";
     soundButton.hidden = false;
+    // Start inside the trusted click, before scene initialization.
     if (withSound) startAudio();
+    if (!scenes[plan.scene]) scenes[plan.scene] = window.AegisScenes[plan.scene](host);
+    const scene = scenes[plan.scene];
     frameBox.querySelectorAll("[data-intro]").forEach(el => { el.hidden = el !== host; });
 
     // 화면에 맞추기: 가로를 채우되, 세로로 긴 화면에서는 장면이 너무 작아지지 않게 가운데를 크게 보여 준다
@@ -107,7 +116,8 @@
       if (!running || token !== generation) return;
       const start = performance.now();
       started = start;
-      if (audio && !audio.paused && audio.currentTime > .15) audio.currentTime = 0;
+      if (audio && soundWanted && audio.readyState > 0) audio.currentTime = 0;
+      if (audio && soundWanted && audio.paused) startAudio();
       const draw = now => {
         const t = (now - start) / 1000;
         if (t >= total || !enabled()) { finish(t >= total); return; }
