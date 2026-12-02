@@ -401,7 +401,6 @@ html.intro-running body::after { display: none; }
 html[data-motion="off"] .theme-side { transition: none; }
 
 /* 밝은 테마에서 색이 박혀 있던 곳들 */
-[data-theme="light"] body { background: radial-gradient(120% 80% at 80% -10%, #fff8e6 0%, transparent 55%), var(--bg); }
 [data-theme="light"] body::after { display: none; }
 [data-theme="light"] .headline { font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", serif; letter-spacing: -0.04em; }
 [data-theme="light"] .lab-result { background: #efe7d5; }
@@ -498,3 +497,7 @@ html[data-motion="on"] .intro-replay.is-fresh { animation: intro-invite 2.4s eas
 .intro-veil { position: absolute; inset: 0; background: #03070c; opacity: 0; }
 .intro-layer[data-scene="arena"] .intro-veil { background: #f4efe4; }
 .intro-layer[data-scene="arena"] .intro-title { color: #6a3f0a; text-shadow: 0 1px 0 #ffffffaa; }
+
+/* 페이지 전체에 깔리는 배경(코드가 일렁이는 층). 본문은 그 위에 놓인다. */
+.backdrop { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.page { position: relative; z-index: 1; }
