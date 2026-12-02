@@ -298,7 +298,7 @@ article.panel p + p { margin-top: .85em; }
   align-items: center; isolation: isolate; overflow: hidden; position: relative;
   padding: clamp(24px, 3vw, 52px) clamp(18px, 5vw, 84px);
   border-block: 1px solid #8c744d;
-  background: radial-gradient(ellipse at 76% 55%, #58452a 0, #1e2a23 25%, transparent 54%), linear-gradient(115deg,#0c1d1c,#142323 53%,#151d17);
+  background: linear-gradient(90deg,#040e19e6 0%,#071322ba 33%,transparent 57%,#03112175 100%), url("assets/athena-network.webp") center 28% / cover no-repeat, #041020;
 }
 .aegis::after { content:""; position:absolute; inset:8px; border:1px solid #bb9b5940; pointer-events:none; }
 .aegis .eyebrow { color:var(--bronze); }
@@ -325,4 +325,8 @@ html[data-motion="on"] .lab-result::after { animation:trace-review 3.4s ease-in-
   .seal-stage { grid-row:1; width:clamp(116px,32vw,172px); }
   .aegis .eyebrow { justify-content:center; }
   .aegis h2 { font-size:clamp(2.1rem,7vw,3.1rem); }
+}
+
+@media (max-width:700px) {
+  .aegis { background-image: linear-gradient(0deg,#03101af2 5%,#03101ab5 50%,#03101a22),url("assets/athena-network.webp"); background-position:center,56% top; }
 }
