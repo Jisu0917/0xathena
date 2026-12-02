@@ -30,37 +30,58 @@
   let frame = 0, running = false, introduced = false;
 
   const soundButton = document.querySelector(".intro-sound");
-  let audio = null, generation = 0, fadeTimer = 0, started = 0, soundWanted = false;
-  const players = {};
-  for (const name of ["arena", "cyber"]) {
-    const p = new Audio(new URL("assets/intro-" + name + ".mp3", document.baseURI).href);
-    p.preload = "auto"; p.volume = 0.85; players[name] = p;
+  let generation = 0, fadeTimer = 0, started = 0;
+  let ctx, bus, soundWanted = false, activeScene;
+  function stopAudio() {
+    if (bus) { bus.disconnect(); bus = null; }
+    soundWanted = false;
   }
-
+  function cue(offset, freq, end, duration, volume, type = "sine") {
+    const t = ctx.currentTime + offset;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(end, t + duration);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(volume, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain); gain.connect(bus);
+    osc.start(t); osc.stop(t + duration + 0.02);
+  }
+  function scheduleSound() {
+    if (!soundWanted || !ctx || ctx.state !== "running" || !started) return;
+    if (bus) bus.disconnect();
+    bus = ctx.createGain(); bus.gain.value = 0.7; bus.connect(ctx.destination);
+    const elapsed = (performance.now() - started) / 1000;
+    const events = activeScene === "arena"
+      ? [[0,150,55,.8,.45],[1.1,480,180,.45,.18,"triangle"],[2.4,900,260,.3,.22,"triangle"],[3.8,130,48,.7,.5],[5.5,1100,330,.6,.25,"triangle"],[6.1,180,48,1,.45],[7.1,392,392,1.5,.16],[7.3,587,587,1.4,.13]]
+      : [[0,220,65,.8,.3,"triangle"],[.7,880,440,.2,.18,"square"],[1.5,660,330,.2,.18,"square"],[2.5,110,55,.7,.4],[3.4,1200,600,.25,.16,"triangle"],[4.6,880,220,.4,.2,"triangle"],[5.9,160,42,.9,.5],[6.8,523,523,1.2,.15],[7,784,784,1.2,.12]];
+    for (const [at,...args] of events) if (at >= elapsed - .15) cue(Math.max(0,at-elapsed),...args);
+    soundButton.textContent = "효과음 끄기";
+  }
   function startAudio() {
-    const player = audio;
-    if (!player) return;
-    const elapsed = started ? (performance.now() - started) / 1000 : 0;
+    const token = generation;
     soundWanted = true;
-    if (player.readyState > 0) player.currentTime = Math.min(elapsed, Math.max(0, (player.duration || 8) - 0.1));
-    player.muted = false;
-    player.play().then(() => {
-      if (player === audio) soundButton.textContent = "효과음 끄기";
-    }).catch(() => {
-      if (player === audio) { soundButton.textContent = "효과음 다시 시도"; soundWanted = false; }
-    });
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw Error("Web Audio unavailable");
+      if (!ctx) ctx = new AC();
+      ctx.resume().then(() => {
+        if (token === generation && soundWanted) scheduleSound();
+      }).catch(() => {
+        if (token === generation) { stopAudio(); soundButton.textContent = "효과음 다시 시도"; }
+      });
+    } catch (_) { stopAudio(); soundButton.textContent = "효과음 다시 시도"; }
   }
   soundButton.addEventListener("click", () => {
-    if (!audio) return;
-    if (audio.paused) startAudio();
-    else { soundWanted = false; audio.pause(); soundButton.textContent = "효과음 켜기"; }
+    if (soundWanted) { stopAudio(); soundButton.textContent = "효과음 켜기"; }
+    else startAudio();
   });
 
   function finish(instant) {
     generation++;
     clearTimeout(fadeTimer);
-    if (audio) { audio.pause(); audio = null; }
-    soundWanted = false;
+    stopAudio();
     soundButton.hidden = true;
     started = 0;
     cancelAnimationFrame(frame);
@@ -79,7 +100,7 @@
     const theme = root.dataset.theme === "light" ? "light" : "dark", plan = PLANS[theme];
     const host = frameBox.querySelector(`[data-intro="${plan.scene}"]`);
     const token = generation;
-    audio = players[plan.scene];
+    activeScene = plan.scene;
     soundButton.textContent = "효과음 켜기";
     soundButton.hidden = false;
     // Start inside the trusted click, before scene initialization.
@@ -116,8 +137,7 @@
       if (!running || token !== generation) return;
       const start = performance.now();
       started = start;
-      if (audio && soundWanted && audio.readyState > 0) audio.currentTime = 0;
-      if (audio && soundWanted && audio.paused) startAudio();
+      scheduleSound();
       const draw = now => {
         const t = (now - start) / 1000;
         if (t >= total || !enabled()) { finish(t >= total); return; }
