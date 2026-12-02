@@ -58,7 +58,6 @@
     if (scene.resize) scene.resize(scale);
 
     introduced = true; running = true;
-    replay.textContent = "인트로 다시 보기";
     replay.classList.remove("is-fresh");
     layer.dataset.scene = plan.scene;
     layer.hidden = false; layer.classList.remove("is-leaving");

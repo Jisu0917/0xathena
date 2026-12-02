@@ -17,7 +17,7 @@
   });
 })();
 
-// 저장한 선택이 없으면 기기의 동작 설정을 따른다.
+// 움직임 스위치: 켜짐/꺼짐. 저장한 선택이 없으면 기기의 동작 설정을 따른다.
 (function () {
   var button = document.getElementById("motionToggle");
   var system = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -27,12 +27,11 @@
   function render() {
     var reduced = preference === null ? system.matches : preference === "1";
     document.documentElement.setAttribute("data-motion", reduced ? "off" : "on");
-    button.setAttribute("aria-pressed", String(reduced));
-    button.textContent = reduced ? "움직임 켜기" : "움직임 줄이기";
+    button.setAttribute("aria-checked", String(!reduced));
   }
 
   button.addEventListener("click", function () {
-    preference = button.getAttribute("aria-pressed") === "true" ? "0" : "1";
+    preference = button.getAttribute("aria-checked") === "true" ? "1" : "0";
     try { localStorage.setItem("motion-off", preference); } catch (e) {}
     render();
   });
